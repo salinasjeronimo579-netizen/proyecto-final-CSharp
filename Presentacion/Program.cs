@@ -1,6 +1,10 @@
 using Presentacion.Components;
 using CReglas;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using CEntidades;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +19,21 @@ builder.Services.AddScoped(sp => new CRegLibros(
     sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
         ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
 
-// Add services to the container.
+
+builder.Services.AddScoped(sp => new CRegUsuarios(
+    sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
+        ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+.AddCookie(options =>
+{
+    options.LoginPath = "/login"; //si el usuario no esta autenticado lo redirige a esta ruta
+    options.ExpireTimeSpan = TimeSpan.FromHours(2); //tiempo que durara la sesión
+});
+
+builder.Services.AddAuthorization();
+builder.Services.AddCascadingAuthenticationState();
+
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -23,6 +41,42 @@ var app = builder.Build();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapPost("/auth/login", async (
+    HttpContext httpContext,
+    [FromForm] string usuario,
+    [FromForm] string password,
+    CRegUsuarios reglas) =>
+{
+    var datosLogin = new CEUsuarios
+    {
+        NombreUsuario = usuario,
+        ClaveHash = password
+    };
+
+    var user = reglas.Consultar_para_login_usuario(datosLogin, password);
+
+    if (user == null || user.Tables.Count == 0 || user.Tables[0].Rows.Count == 0)
+    {
+        return Results.Redirect("/login?error=true");
+    }
+
+    var fila = user.Tables[0].Rows[0];
+
+    var claims = new List<Claim>
+{
+    new Claim(ClaimTypes.NameIdentifier, fila["IdUsuario"].ToString() ?? ""),
+    new Claim(ClaimTypes.Name, fila["NombreUsuario"].ToString() ?? ""),
+    new Claim(ClaimTypes.Role, fila["Rol"].ToString() ?? "")
+};
+
+    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+    var principal = new ClaimsPrincipal(identity);
+
+    await httpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+    return Results.Redirect("/");
+}).DisableAntiforgery();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -42,12 +96,7 @@ app.MapRazorComponents<App>()
 
 app.Run();
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-.AddCookie(options =>
-{
-    options.LoginPath = "/login"; //si el usuario no esta autenticado lo redirige a esta ruta
-    options.ExpireTimeSpan = TimeSpan.FromHours(2); //tiempo que durara la sesión
-});
+
 
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();

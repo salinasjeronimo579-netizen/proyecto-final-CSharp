@@ -79,3 +79,4 @@
 /home/daffier/Documentos/daffiercain/c#/Proyecto Final/Presentacion/bin/Debug/net10.0/CEntidades.pdb
 /home/daffier/Documentos/daffiercain/c#/Proyecto Final/Presentacion/bin/Debug/net10.0/CDatos.pdb
 /home/daffier/Documentos/daffiercain/c#/Proyecto Final/Presentacion/obj/Debug/net10.0/Presenta.BC77CD05.Up2Date
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/Presentacion/bin/Debug/net10.0/BCrypt-Net-Next.dll
