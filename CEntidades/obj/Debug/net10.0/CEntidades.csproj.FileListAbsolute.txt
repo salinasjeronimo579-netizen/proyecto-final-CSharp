@@ -1,0 +1,11 @@
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/bin/Debug/net10.0/CEntidades.deps.json
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/bin/Debug/net10.0/CEntidades.dll
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/bin/Debug/net10.0/CEntidades.pdb
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/obj/Debug/net10.0/CEntidades.GeneratedMSBuildEditorConfig.editorconfig
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/obj/Debug/net10.0/CEntidades.AssemblyInfoInputs.cache
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/obj/Debug/net10.0/CEntidades.AssemblyInfo.cs
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/obj/Debug/net10.0/CEntidades.csproj.CoreCompileInputs.cache
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/obj/Debug/net10.0/CEntidades.dll
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/obj/Debug/net10.0/refint/CEntidades.dll
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/obj/Debug/net10.0/CEntidades.pdb
+/home/daffier/Documentos/daffiercain/c#/Proyecto Final/CEntidades/obj/Debug/net10.0/ref/CEntidades.dll
