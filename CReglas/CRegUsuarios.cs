@@ -14,7 +14,7 @@ public class CRegUsuarios
         odatusuarios = new CDUsuarios(oconexion);
     }
 
-    public bool Guardar_usuario(CEUsuarios oentusuario)
+    public bool Guardar_usuario(CEUsuarios oentusuario, string contrasena)
     {
         if (oentusuario is null)
             throw new Exception("Debe proporcionar los datos de la entidad.");
@@ -22,20 +22,24 @@ public class CRegUsuarios
             throw new Exception("El campo NombreUsuario es obligatorio.");
         if (oentusuario.NombreUsuario.Length > 50)
             throw new Exception("El campo NombreUsuario no puede superar 50 caracteres.");
-        if (string.IsNullOrWhiteSpace(oentusuario.ClaveHash))
-            throw new Exception("El campo ClaveHash es obligatorio.");
-        if (oentusuario.ClaveHash.Length > 255)
-            throw new Exception("El campo ClaveHash no puede superar 255 caracteres.");
         if (string.IsNullOrWhiteSpace(oentusuario.NombreCompleto))
-            throw new Exception("El campo NombreCompleto es obligatorio.");
+            throw new Exception("El campo Nombres es obligatorio.");
         if (oentusuario.NombreCompleto.Length > 150)
-            throw new Exception("El campo NombreCompleto no puede superar 150 caracteres.");
+            throw new Exception("El campo Nombres no puede superar 150 caracteres.");
         if (string.IsNullOrWhiteSpace(oentusuario.Rol))
             throw new Exception("El campo Rol es obligatorio.");
         if (oentusuario.Rol.Length > 20)
             throw new Exception("El campo Rol no puede superar 20 caracteres.");
         if (oentusuario.Rol != "Administrador" && oentusuario.Rol != "Bibliotecario")
             throw new Exception("El rol debe ser Administrador o Bibliotecario.");
+
+
+        if (string.IsNullOrEmpty(contrasena))
+        {
+            throw new Exception("La contraseña es obligatoria.");
+        }
+
+        oentusuario.ClaveHash = BCrypt.Net.BCrypt.HashPassword(contrasena);
 
         return odatusuarios.Guardar_usuario(oentusuario);
     }
