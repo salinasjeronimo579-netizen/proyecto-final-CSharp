@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CReglas")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2a6dfb45c0dcab3ed7a83b6a642a0abc8b5b08c7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c4cecfa60f2631b4d838c16abad0ad5a25960866")]
 [assembly: System.Reflection.AssemblyProductAttribute("CReglas")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CReglas")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

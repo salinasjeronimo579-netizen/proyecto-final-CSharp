@@ -17,6 +17,7 @@
 else if (resultado is null || resultado.Rows.Count == 0)
 {
     <p>No hay libros para mostrar.</p>
+    <button type="button" @onclick="Cargar_libros">Volver a cargar</button>
 }
 else
 {

@@ -1,9 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "Re31vVSTkds=",
+  "dgSpecHash": "Gnw2LHPUIpc=",
   "success": true,
   "projectFilePath": "/home/daffier/Documentos/daffiercain/c#/Proyecto Final/Presentacion/Presentacion.csproj",
   "expectedPackageFiles": [
+    "/home/daffier/.nuget/packages/bcrypt.net-next/4.2.0/bcrypt.net-next.4.2.0.nupkg.sha512",
     "/home/daffier/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.15/microsoft.aspnetcore.app.internal.assets.10.0.15.nupkg.sha512",
     "/home/daffier/.nuget/packages/microsoft.bcl.cryptography/9.0.21/microsoft.bcl.cryptography.9.0.21.nupkg.sha512",
     "/home/daffier/.nuget/packages/microsoft.data.sqlclient/7.1.2/microsoft.data.sqlclient.7.1.2.nupkg.sha512",
