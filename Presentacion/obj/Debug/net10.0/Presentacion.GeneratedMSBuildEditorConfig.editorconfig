@@ -31,8 +31,12 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9FcnJvci5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/daffier/Documentos/daffiercain/c\#/Proyecto Final/Presentacion/Components/Pages/Home.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9Ib21lLnJhem9y
+[/home/daffier/Documentos/daffiercain/c\#/Proyecto Final/Presentacion/Components/Pages/Inicio.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9JbmljaW8ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/daffier/Documentos/daffiercain/c\#/Proyecto Final/Presentacion/Components/Pages/Login.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9Mb2dpbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/daffier/Documentos/daffiercain/c\#/Proyecto Final/Presentacion/Components/Pages/NotFound.razor]

@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Credenciales locales de desarrollo
+/Presentacion/appsettings.Local.json

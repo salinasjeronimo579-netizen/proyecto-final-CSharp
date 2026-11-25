@@ -1,6 +1,13 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
-@Body
+<nav aria-label="Navegación principal">
+    <NavLink href="/inicio">Inicio</NavLink>
+    <NavLink href="/login">Iniciar sesión</NavLink>
+</nav>
+
+<main>
+    @Body
+</main>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.

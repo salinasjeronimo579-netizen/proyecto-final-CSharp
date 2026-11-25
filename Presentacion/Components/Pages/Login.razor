@@ -1,0 +1,52 @@
+@page "/login"
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Iniciar sesión - Biblioteca</PageTitle>
+
+<h1>Iniciar sesión</h1>
+
+<EditForm Model="formulario" OnValidSubmit="Enviar_formulario" FormName="login">
+    <DataAnnotationsValidator />
+
+    <p>
+        <label for="nombre-usuario">Usuario</label>
+        <InputText id="nombre-usuario" @bind-Value="formulario.NombreUsuario"
+                   autocomplete="username" maxlength="50" required />
+        <ValidationMessage For="() => formulario.NombreUsuario" />
+    </p>
+    <p>
+        <label for="clave">Contraseña</label>
+        <InputText id="clave" type="password" @bind-Value="formulario.Clave"
+                   autocomplete="current-password" required />
+        <ValidationMessage For="() => formulario.Clave" />
+    </p>
+
+    <button type="submit">Iniciar sesión</button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="status">@mensaje</p>
+}
+
+@code {
+    private readonly FormularioLogin formulario = new();
+    private string mensaje = string.Empty;
+
+    private void Enviar_formulario()
+    {
+        // La autenticacion se incorporara en la siguiente etapa.
+        formulario.Clave = string.Empty;
+        mensaje = "El inicio de sesión todavía no está habilitado.";
+    }
+
+    private sealed class FormularioLogin
+    {
+        [Required(ErrorMessage = "Ingresa tu usuario.")]
+        [StringLength(50, ErrorMessage = "El usuario no puede superar 50 caracteres.")]
+        public string NombreUsuario { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Ingresa tu contraseña.")]
+        public string Clave { get; set; } = string.Empty;
+    }
+}

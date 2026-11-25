@@ -1,0 +1,72 @@
+@page "/"
+@page "/inicio"
+@using System.Data
+@using CReglas
+@inject CRegLibros reglas
+@inject ILogger<Inicio> logger
+
+<PageTitle>Inicio - Biblioteca</PageTitle>
+
+<h1>Libros</h1>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="alert">@mensaje</p>
+    <button type="button" @onclick="Cargar_libros">Reintentar</button>
+}
+else if (resultado is null || resultado.Rows.Count == 0)
+{
+    <p>No hay libros para mostrar.</p>
+}
+else
+{
+    <table>
+        <caption>Libros de la biblioteca</caption>
+        <thead>
+            <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Autor</th>
+                <th scope="col">ISBN</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Ejemplares disponibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (DataRow libro in resultado.Rows)
+            {
+                <tr @key='libro["IdLibro"]'>
+                    <td>@libro["Titulo"]</td>
+                    <td>@libro["Autor"]</td>
+                    <td>@libro["ISBN"]</td>
+                    <td>@libro["Categoria"]</td>
+                    <td>@libro["StockDisponible"]</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private DataTable? resultado;
+    private string mensaje = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        Cargar_libros();
+    }
+
+    private void Cargar_libros()
+    {
+        mensaje = string.Empty;
+        try
+        {
+            using DataSet ds = reglas.Buscar_libros();
+            resultado = ds.Tables[0].Copy();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo cargar la lista de libros.");
+            mensaje = "No se pudieron cargar los libros. Inténtalo nuevamente.";
+        }
+    }
+}

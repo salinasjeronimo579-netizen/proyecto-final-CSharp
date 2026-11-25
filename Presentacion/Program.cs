@@ -1,6 +1,18 @@
 using Presentacion.Components;
+using CReglas;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// La conexion local se conserva fuera del control de versiones.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+    builder.Configuration.AddEnvironmentVariables();
+}
+
+builder.Services.AddScoped(sp => new CRegLibros(
+    sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
+        ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
