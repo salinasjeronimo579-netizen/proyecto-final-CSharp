@@ -44,7 +44,7 @@ public class CRegUsuarios
         return odatusuarios.Guardar_usuario(oentusuario);
     }
 
-    public DataSet Consultar_para_login_usuario(CEUsuarios oentusuario)
+    public DataSet Consultar_para_login_usuario(CEUsuarios oentusuario, string contrasena)
     {
         if (oentusuario is null)
             throw new Exception("Debe proporcionar los datos de la entidad.");
@@ -53,7 +53,30 @@ public class CRegUsuarios
         if (oentusuario.NombreUsuario.Length > 50)
             throw new Exception("El campo NombreUsuario no puede superar 50 caracteres.");
 
-        return odatusuarios.Consultar_para_login_usuario(oentusuario);
+        if (string.IsNullOrEmpty(contrasena))
+        {
+            throw new Exception("La contraseña es obligatoria");
+        }
+
+        DataSet resultadoConsulta = odatusuarios.Consultar_para_login_usuario(oentusuario);
+
+        if (resultadoConsulta.Tables.Count == 0 || resultadoConsulta.Tables[0].Rows.Count == 0)
+        {
+            throw new Exception("Usuario o contraseña incorrectos.");
+        }
+
+        DataRow fila = resultadoConsulta.Tables[0].Rows[0];
+
+        string contrasenaGuardada = fila["ClaveHash"].ToString()!;
+        bool activo = Convert.ToBoolean(fila["Activo"]);
+
+        if(!activo || !BCrypt.Net.BCrypt.Verify(contrasena, contrasenaGuardada))
+        {
+            throw new Exception("Usuario o contraseña incorrectos.");
+        }
+
+        return resultadoConsulta;
+
     }
 
     public DataSet Listar_usuarios(bool incluirInactivos = false)
