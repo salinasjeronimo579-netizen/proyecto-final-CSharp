@@ -1,5 +1,6 @@
 using Presentacion.Components;
 using CReglas;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,3 +38,15 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+.AddCookie(options =>
+{
+    options.LoginPath = "/login"; //si el usuario no esta autenticado lo redirige a esta ruta
+    options.ExpireTimeSpan = TimeSpan.FromHours(2); //tiempo que durara la sesión
+});
+
+builder.Services.AddAuthorization();
+builder.Services.AddCascadingAuthenticationState();
+
+
