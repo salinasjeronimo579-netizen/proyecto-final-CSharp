@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using CEntidades;
+using System.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,7 +54,23 @@ app.MapPost("/auth/login", async (
         NombreUsuario = usuario
     };
 
-    var user = reglas.Consultar_para_login_usuario(datosLogin, password);
+    if (string.IsNullOrWhiteSpace(usuario) ||
+    usuario.Length > 50 ||
+    string.IsNullOrWhiteSpace(password))
+    {
+        return Results.Redirect("/login?error=true");
+    }
+
+    DataSet user;
+
+    try
+    {
+        user = reglas.Consultar_para_login_usuario(datosLogin, password);
+    }
+    catch (UnauthorizedAccessException)
+    {
+        return Results.Redirect("/login?error=true");
+    }
 
     if (user == null || user.Tables.Count == 0 || user.Tables[0].Rows.Count == 0)
     {
