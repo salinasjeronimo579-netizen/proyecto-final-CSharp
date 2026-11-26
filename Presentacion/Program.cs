@@ -50,8 +50,7 @@ app.MapPost("/auth/login", async (
 {
     var datosLogin = new CEUsuarios
     {
-        NombreUsuario = usuario,
-        ClaveHash = password
+        NombreUsuario = usuario
     };
 
     var user = reglas.Consultar_para_login_usuario(datosLogin, password);
@@ -97,8 +96,5 @@ app.MapRazorComponents<App>()
 app.Run();
 
 
-
-builder.Services.AddAuthorization();
-builder.Services.AddCascadingAuthenticationState();
 
 
