@@ -2,10 +2,20 @@
 @page "/inicio"
 @using System.Data
 @using CReglas
+@using Microsoft.AspNetCore.Components.Authorization
 @inject CRegLibros reglas
 @inject ILogger<Inicio> logger
 
 <PageTitle>Inicio - Biblioteca</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <p>Sesión iniciada: @context.User.Identity?.Name</p>
+    </Authorized>
+    <NotAuthorized>
+        <p>No has iniciado sesión.</p>
+    </NotAuthorized>
+</AuthorizeView>
 
 <h1>Libros</h1>
 
