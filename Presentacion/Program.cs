@@ -75,7 +75,7 @@ app.MapPost("/auth/login", async (
     await httpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
     return Results.Redirect("/");
-}).DisableAntiforgery();
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

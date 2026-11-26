@@ -62,7 +62,8 @@ public class CRegUsuarios
 
         if (resultadoConsulta.Tables.Count == 0 || resultadoConsulta.Tables[0].Rows.Count == 0)
         {
-            throw new Exception("Usuario o contraseña incorrectos.");
+            throw new UnauthorizedAccessException(
+                "Usuario o contraseña incorrectos.");
         }
 
         DataRow fila = resultadoConsulta.Tables[0].Rows[0];
@@ -70,9 +71,10 @@ public class CRegUsuarios
         string contrasenaGuardada = fila["ClaveHash"].ToString()!;
         bool activo = Convert.ToBoolean(fila["Activo"]);
 
-        if(!activo || !BCrypt.Net.BCrypt.Verify(contrasena, contrasenaGuardada))
+        if (!activo || !BCrypt.Net.BCrypt.Verify(contrasena, contrasenaGuardada))
         {
-            throw new Exception("Usuario o contraseña incorrectos.");
+           throw new UnauthorizedAccessException(
+            "Usuario o contraseña incorrectos.");
         }
 
         return resultadoConsulta;
