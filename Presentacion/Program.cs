@@ -43,6 +43,8 @@ var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
 
+
+// VALIDACIÓN DEL LOGIN
 app.MapPost("/auth/login", async (
     HttpContext httpContext,
     [FromForm] string usuario,
@@ -93,6 +95,13 @@ app.MapPost("/auth/login", async (
 
     return Results.Redirect("/");
 });
+
+
+// VALIDACIÓN PARA REGISTRAR USUARIOS
+
+
+
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
