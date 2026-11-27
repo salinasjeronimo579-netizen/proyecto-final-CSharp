@@ -1,4 +1,6 @@
 @page "/login/register"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Administrador")]
 
 
 <form action="/usuarios/registro" method="post">
