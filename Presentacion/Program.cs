@@ -125,17 +125,17 @@ app.MapPost("/usuarios/registro", (
 
         if (!guardar)
         {
-            return Results.Redirect("/login/register?error=No%20se%20pudo%20registrar%20el%20usuario");
+            return Results.Redirect("/usuarios/registro?error=No%20se%20pudo%20registrar%20el%20usuario");
         }
 
-        return Results.Redirect("/login/register?creado=true");
+        return Results.Redirect("/usuarios/registro?creado=true");
     }
     catch (ValidationException ex)
     {
         string mensaje = Uri.EscapeDataString(ex.Message);
 
         return Results.Redirect(
-            $"/login/register?error={mensaje}");
+            $"/usuarios/registro?error={mensaje}");
     }
 
 }).RequireAuthorization(policy =>
