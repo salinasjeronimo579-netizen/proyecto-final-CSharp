@@ -1,1 +1,49 @@
 @page "/login/register"
+
+
+<form action="/usuarios/registro" method="post">
+
+    <AntiforgeryToken />
+
+    <p>
+        <label for="nombre-completo">nombre</label>
+        <input type="text" id="nombre-completo" name="nombre" maxlength="150" required>
+    </p>
+    <p>
+        <label for="nombre-usuario">Nombre de usuario</label>
+        <input id="nombre-usuario" name="usuario" type="text" autocomplete="username" maxlength="50" required />
+    </p>
+
+    <p>
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="password" type="password" autocomplete="new-password" required />
+    </p>
+
+    <p>
+        <label for="rol">Rol</label>
+        <select name="rol" id="rol">
+            <option value="Bibliotecario">Bibliotecario</option>
+            <option value="Admininistrador">Administrador</option>
+        </select>
+    </p>
+
+    <button type="submit">Registrar Usuario</button>
+</form>
+
+@if (Creado == "true")
+{
+    <p role="status">Usuario registrado correctamente.</p>
+}
+
+@if (!string.IsNullOrEmpty(Error))
+{
+    <p role="alert">@Error</p>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "creado")]
+    public string? Creado { get; set; }
+
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+}
