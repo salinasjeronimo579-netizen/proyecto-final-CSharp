@@ -1,51 +1,121 @@
 @page "/usuarios/registro"
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.Data.SqlClient
+@using CEntidades
+@using CReglas
+@inject CRegUsuarios reglas
+@inject AuthenticationStateProvider autenticacion
+@inject ILogger<Register> logger
 @attribute [Authorize(Roles = "Administrador")]
 
 
-<form action="/usuarios/registro" method="post">
+<PageTitle>Registrar usuario - Biblioteca</PageTitle>
+<h1>Registrar usuario</h1>
+
+<form method="post" action="/usuarios/registro" @onsubmit="Guardar_usuario" @onsubmit:preventDefault>
+    <fieldset disabled="@guardando">
+        <legend>Datos del usuario</legend>
 
     <AntiforgeryToken />
 
     <p>
         <label for="nombre-completo">nombre</label>
-        <input type="text" id="nombre-completo" name="nombre" maxlength="150" required>
+        <input type="text" id="nombre-completo" name="nombre" @bind="oentusuario.NombreCompleto" maxlength="150" required>
     </p>
     <p>
         <label for="nombre-usuario">Nombre de usuario</label>
-        <input id="nombre-usuario" name="usuario" type="text" autocomplete="username" maxlength="50" required />
+        <input id="nombre-usuario" name="usuario" @bind="oentusuario.NombreUsuario" type="text" autocomplete="username" maxlength="50" required />
     </p>
 
     <p>
         <label for="clave">Contraseña</label>
-        <input id="clave" name="password" type="password" autocomplete="new-password" required />
+        <input id="clave" name="password" @bind="contrasena" type="password" autocomplete="new-password" required />
     </p>
 
     <p>
         <label for="rol">Rol</label>
-        <select name="rol" id="rol">
+        <select name="rol" id="rol" @bind="oentusuario.Rol" required>
             <option value="Bibliotecario">Bibliotecario</option>
-            <option value="Admininistrador">Administrador</option>
+            <option value="Administrador">Administrador</option>
         </select>
     </p>
 
-    <button type="submit">Registrar Usuario</button>
+    <button type="submit" disabled="@guardando">@(guardando ? "Registrando..." : "Registrar usuario")</button>
+    </fieldset>
 </form>
 
-@if (Creado == "true")
+@if (!string.IsNullOrEmpty(mensaje))
 {
-    <p role="status">Usuario registrado correctamente.</p>
+    <p role="status">@mensaje</p>
 }
 
-@if (!string.IsNullOrEmpty(Error))
+@if (!string.IsNullOrEmpty(error))
 {
-    <p role="alert">@Error</p>
+    <p role="alert">@error</p>
 }
 
 @code {
-    [SupplyParameterFromQuery(Name = "creado")]
-    public string? Creado { get; set; }
+    private CEUsuarios oentusuario = new() { Rol = "Bibliotecario", Activo = true };
+    private string contrasena = string.Empty;
+    private string mensaje = string.Empty;
+    private string error = string.Empty;
+    private bool guardando;
 
-    [SupplyParameterFromQuery(Name = "error")]
-    public string? Error { get; set; }
+    private async Task Guardar_usuario()
+    {
+        if (guardando)
+            return;
+
+        guardando = true;
+        mensaje = string.Empty;
+        error = string.Empty;
+
+        try
+        {
+            var usuario = (await autenticacion.GetAuthenticationStateAsync()).User;
+            if (usuario.Identity?.IsAuthenticated != true || !usuario.IsInRole("Administrador"))
+            {
+                error = "No tienes permiso para registrar usuarios. Inicia sesión como administrador.";
+                return;
+            }
+
+            if (string.IsNullOrEmpty(contrasena))
+            {
+                error = "La contraseña es obligatoria.";
+                return;
+            }
+
+            oentusuario.NombreCompleto = oentusuario.NombreCompleto.Trim();
+            oentusuario.NombreUsuario = oentusuario.NombreUsuario.Trim();
+
+            if (!reglas.Guardar_usuario(oentusuario, contrasena))
+            {
+                error = "No se pudo registrar el usuario. Inténtalo nuevamente.";
+                return;
+            }
+
+            mensaje = $"Usuario {oentusuario.NombreUsuario} registrado correctamente.";
+            oentusuario = new CEUsuarios { Rol = "Bibliotecario", Activo = true };
+            contrasena = string.Empty;
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number is 50011 or 2601 or 2627)
+        {
+            error = "Ya existe un usuario con ese nombre. Elige otro nombre de usuario.";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo registrar el usuario.");
+            error = "No se pudo registrar el usuario. Inténtalo nuevamente. Si el problema continúa, contacta al administrador.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
 }
