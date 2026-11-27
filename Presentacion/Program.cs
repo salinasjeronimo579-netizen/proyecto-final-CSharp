@@ -26,6 +26,10 @@ builder.Services.AddScoped(sp => new CRegUsuarios(
     sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
         ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
 
+builder.Services.AddScoped(sp => new CRegLectores(
+    sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
+        ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
+
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
 .AddCookie(options =>
 {

@@ -1,4 +1,5 @@
 using System.Data;
+using System.ComponentModel.DataAnnotations;
 using CDatos;
 using CEntidades;
 
@@ -17,25 +18,15 @@ public class CRegLectores
     public bool Guardar_lector(CELectores oentlector)
     {
         if (oentlector is null)
-            throw new Exception("Debe proporcionar los datos de la entidad.");
-        if (string.IsNullOrWhiteSpace(oentlector.Documento))
-            throw new Exception("El campo Documento es obligatorio.");
-        if (oentlector.Documento.Length > 20)
-            throw new Exception("El campo Documento no puede superar 20 caracteres.");
-        if (string.IsNullOrWhiteSpace(oentlector.Nombres))
-            throw new Exception("El campo Nombres es obligatorio.");
-        if (oentlector.Nombres.Length > 100)
-            throw new Exception("El campo Nombres no puede superar 100 caracteres.");
-        if (string.IsNullOrWhiteSpace(oentlector.Apellidos))
-            throw new Exception("El campo Apellidos es obligatorio.");
-        if (oentlector.Apellidos.Length > 100)
-            throw new Exception("El campo Apellidos no puede superar 100 caracteres.");
-        if (string.IsNullOrWhiteSpace(oentlector.Correo))
-            throw new Exception("El campo Correo es obligatorio.");
-        if (oentlector.Correo.Length > 254)
-            throw new Exception("El campo Correo no puede superar 254 caracteres.");
-        if (oentlector.Telefono?.Length > 25)
-            throw new Exception("El campo Telefono no puede superar 25 caracteres.");
+            throw new ValidationException("Debe proporcionar los datos de la entidad.");
+
+        oentlector.Documento = oentlector.Documento?.Trim() ?? string.Empty;
+        oentlector.Nombres = oentlector.Nombres?.Trim() ?? string.Empty;
+        oentlector.Apellidos = oentlector.Apellidos?.Trim() ?? string.Empty;
+        oentlector.Correo = oentlector.Correo?.Trim() ?? string.Empty;
+        oentlector.Telefono = oentlector.Telefono?.Trim() ?? string.Empty;
+
+        Validator.ValidateObject(oentlector, new ValidationContext(oentlector), validateAllProperties: true);
 
         return odatlectores.Guardar_lector(oentlector);
     }

@@ -17,6 +17,18 @@
     </NotAuthorized>
 </AuthorizeView>
 
+<AuthorizeView Roles="Administrador">
+    <Authorized>
+        <a href="/login/register">Nuevo usuario</a>
+    </Authorized>
+</AuthorizeView>
+
+<AuthorizeView Roles="Administrador,Bibliotecario">
+    <Authorized>
+        <p>Nuevo lector.</p>
+    </Authorized>
+</AuthorizeView>
+
 <h1>Libros</h1>
 
 @if (!string.IsNullOrEmpty(mensaje))

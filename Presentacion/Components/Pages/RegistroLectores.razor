@@ -1,0 +1,128 @@
+@page "/lectores/registro"
+@using CEntidades
+@using CReglas
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Data.SqlClient
+@attribute [Authorize(Roles = "Administrador,Bibliotecario")]
+@inject CRegLectores reglas
+@inject AuthenticationStateProvider autenticacion
+@inject ILogger<RegistroLectores> logger
+
+<PageTitle>Registrar lector - Biblioteca</PageTitle>
+
+<h1>Registrar lector</h1>
+<p>Todos los campos son obligatorios excepto el teléfono.</p>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="status">@mensaje</p>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <p role="alert">@error</p>
+}
+
+<EditForm Model="oentlector" OnValidSubmit="Guardar_lector" OnInvalidSubmit="Mostrar_errores" FormName="registro-lector">
+    <DataAnnotationsValidator />
+    <fieldset disabled="@guardando">
+        <legend>Datos del lector</legend>
+        <div>
+            <label for="documento">Documento</label>
+            <InputText id="documento" @bind-Value="oentlector.Documento" maxlength="20" required aria-describedby="error-documento" />
+            <ValidationMessage id="error-documento" For="@(() => oentlector.Documento)" />
+        </div>
+        <div>
+            <label for="nombres">Nombres</label>
+            <InputText id="nombres" @bind-Value="oentlector.Nombres" maxlength="100" autocomplete="given-name" required aria-describedby="error-nombres" />
+            <ValidationMessage id="error-nombres" For="@(() => oentlector.Nombres)" />
+        </div>
+        <div>
+            <label for="apellidos">Apellidos</label>
+            <InputText id="apellidos" @bind-Value="oentlector.Apellidos" maxlength="100" autocomplete="family-name" required aria-describedby="error-apellidos" />
+            <ValidationMessage id="error-apellidos" For="@(() => oentlector.Apellidos)" />
+        </div>
+        <div>
+            <label for="correo">Correo electrónico</label>
+            <InputText id="correo" @bind-Value="oentlector.Correo" type="email" maxlength="254" autocomplete="email" required aria-describedby="error-correo" />
+            <ValidationMessage id="error-correo" For="@(() => oentlector.Correo)" />
+        </div>
+        <div>
+            <label for="telefono">Teléfono (opcional)</label>
+            <InputText id="telefono" @bind-Value="oentlector.Telefono" type="tel" maxlength="25" autocomplete="tel" aria-describedby="error-telefono" />
+            <ValidationMessage id="error-telefono" For="@(() => oentlector.Telefono)" />
+        </div>
+        <button type="submit" disabled="@guardando">@(guardando ? "Registrando..." : "Registrar lector")</button>
+    </fieldset>
+</EditForm>
+
+<p><a href="/inicio">Volver al inicio</a></p>
+
+@code {
+    private CELectores oentlector = new();
+    private string mensaje = string.Empty;
+    private string error = string.Empty;
+    private bool guardando;
+
+    private void Mostrar_errores()
+    {
+        mensaje = string.Empty;
+        error = "Revisa los campos indicados antes de registrar el lector.";
+    }
+
+    private async Task Guardar_lector()
+    {
+        if (guardando)
+            return;
+
+        guardando = true;
+        mensaje = string.Empty;
+        error = string.Empty;
+
+        try
+        {
+            var usuario = (await autenticacion.GetAuthenticationStateAsync()).User;
+            if (usuario.Identity?.IsAuthenticated != true ||
+                (!usuario.IsInRole("Administrador") && !usuario.IsInRole("Bibliotecario")))
+            {
+                error = "No tienes permiso para registrar lectores. Inicia sesión con una cuenta autorizada.";
+                return;
+            }
+
+            if (!reglas.Guardar_lector(oentlector))
+            {
+                error = "No se pudo registrar el lector. Inténtalo nuevamente.";
+                return;
+            }
+
+            mensaje = "Lector registrado correctamente.";
+            oentlector = new CELectores();
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number == 50020)
+        {
+            error = "Ya existe un lector con ese documento. Revisa el documento ingresado.";
+        }
+        catch (SqlException ex) when (ex.Number == 50021)
+        {
+            error = "Ya existe un lector con ese correo. Revisa el correo ingresado.";
+        }
+        catch (SqlException ex) when (ex.Number is 2601 or 2627)
+        {
+            error = "Ya existe un lector con ese documento o correo. Revisa los datos ingresados.";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo registrar el lector.");
+            error = "No se pudo registrar el lector. Inténtalo nuevamente. Si el problema continúa, contacta al administrador.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+}
