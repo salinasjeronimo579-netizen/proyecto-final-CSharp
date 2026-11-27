@@ -1,4 +1,5 @@
 using System.Data;
+using System.ComponentModel.DataAnnotations;
 using CDatos;
 using CEntidades;
 
@@ -17,23 +18,12 @@ public class CRegLibros
     public bool Guardar_libro(CELibros oentlibro)
     {
         if (oentlibro is null)
-            throw new Exception("Debe proporcionar los datos de la entidad.");
-        if (oentlibro.IdCategoria <= 0)
-            throw new Exception("El identificador IdCategoria debe ser mayor a cero.");
-        if (string.IsNullOrWhiteSpace(oentlibro.ISBN1))
-            throw new Exception("El campo ISBN es obligatorio.");
-        if (oentlibro.ISBN1.Length > 13)
-            throw new Exception("El campo ISBN no puede superar 13 caracteres.");
-        if (string.IsNullOrWhiteSpace(oentlibro.Titulo))
-            throw new Exception("El campo Titulo es obligatorio.");
-        if (oentlibro.Titulo.Length > 200)
-            throw new Exception("El campo Titulo no puede superar 200 caracteres.");
-        if (string.IsNullOrWhiteSpace(oentlibro.Autor))
-            throw new Exception("El campo Autor es obligatorio.");
-        if (oentlibro.Autor.Length > 200)
-            throw new Exception("El campo Autor no puede superar 200 caracteres.");
-        if (oentlibro.StockTotal < 0)
-            throw new Exception("El stock total no puede ser negativo.");
+            throw new ValidationException("Debe proporcionar los datos de la entidad.");
+
+        oentlibro.ISBN1 = oentlibro.ISBN1?.Trim() ?? string.Empty;
+        oentlibro.Titulo = oentlibro.Titulo?.Trim() ?? string.Empty;
+        oentlibro.Autor = oentlibro.Autor?.Trim() ?? string.Empty;
+        Validator.ValidateObject(oentlibro, new ValidationContext(oentlibro), validateAllProperties: true);
 
         return odatlibros.Guardar_libro(oentlibro);
     }

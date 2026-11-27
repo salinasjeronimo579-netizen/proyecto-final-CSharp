@@ -1,14 +1,8 @@
 @inherits LayoutComponentBase
-@using Microsoft.AspNetCore.Components.Authorization
 
 <nav aria-label="Navegación principal">
     <NavLink href="/inicio">Inicio</NavLink>
     <NavLink href="/login">Iniciar sesión</NavLink>
-    <AuthorizeView Roles="Administrador,Bibliotecario">
-        <Authorized>
-            <NavLink href="/lectores/registro">Registrar lector</NavLink>
-        </Authorized>
-    </AuthorizeView>
 </nav>
 
 <main>
