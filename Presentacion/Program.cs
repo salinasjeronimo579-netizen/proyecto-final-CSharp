@@ -6,6 +6,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using CEntidades;
 using System.Data;
+using System.ComponentModel.DataAnnotations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -98,6 +99,43 @@ app.MapPost("/auth/login", async (
 
 
 // VALIDACIÓN PARA REGISTRAR USUARIOS
+app.MapPost("/usuarios/registro", (
+    [FromForm] string rol,
+    [FromForm] string nombre,
+    [FromForm] string usuario,
+    [FromForm] string password,
+    CRegUsuarios reglas) =>
+{
+    var nuevoUsuario = new CEUsuarios
+    {
+        NombreCompleto = nombre,
+        NombreUsuario = usuario,
+        Rol = rol,
+        Activo = true
+    };
+
+
+    try
+    {
+        bool guardar = reglas.Guardar_usuario(nuevoUsuario, password);
+
+        if (!guardar)
+        {
+            return Results.Redirect("/login/register?error=No%20se%20pudo%20registrar%20el%20usuario");
+        }
+
+        return Results.Redirect("/login/register?creado=true");
+    }
+    catch (ValidationException ex)
+    {
+        string mensaje = Uri.EscapeDataString(ex.Message);
+
+        return Results.Redirect(
+            $"/login/register?error={mensaje}");
+    }
+
+}).RequireAuthorization(policy =>
+policy.RequireRole("Administrador"));
 
 
 

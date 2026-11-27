@@ -1,7 +1,7 @@
 using System.Data;
 using CDatos;
 using CEntidades;
-
+using System.ComponentModel.DataAnnotations;
 namespace CReglas;
 
 public class CRegUsuarios
@@ -19,19 +19,19 @@ public class CRegUsuarios
         if (oentusuario is null)
             throw new Exception("Debe proporcionar los datos de la entidad.");
         if (string.IsNullOrWhiteSpace(oentusuario.NombreUsuario))
-            throw new Exception("El campo NombreUsuario es obligatorio.");
+            throw new ValidationException("El campo NombreUsuario es obligatorio.");
         if (oentusuario.NombreUsuario.Length > 50)
-            throw new Exception("El campo NombreUsuario no puede superar 50 caracteres.");
+            throw new ValidationException("El campo NombreUsuario no puede superar 50 caracteres.");
         if (string.IsNullOrWhiteSpace(oentusuario.NombreCompleto))
-            throw new Exception("El campo Nombres es obligatorio.");
+            throw new ValidationException("El campo Nombres es obligatorio.");
         if (oentusuario.NombreCompleto.Length > 150)
-            throw new Exception("El campo Nombres no puede superar 150 caracteres.");
+            throw new ValidationException("El campo Nombres no puede superar 150 caracteres.");
         if (string.IsNullOrWhiteSpace(oentusuario.Rol))
-            throw new Exception("El campo Rol es obligatorio.");
+            throw new ValidationException("El campo Rol es obligatorio.");
         if (oentusuario.Rol.Length > 20)
-            throw new Exception("El campo Rol no puede superar 20 caracteres.");
+            throw new ValidationException("El campo Rol no puede superar 20 caracteres.");
         if (oentusuario.Rol != "Administrador" && oentusuario.Rol != "Bibliotecario")
-            throw new Exception("El rol debe ser Administrador o Bibliotecario.");
+            throw new ValidationException("El rol debe ser Administrador o Bibliotecario.");
 
 
         if (string.IsNullOrEmpty(contrasena))
