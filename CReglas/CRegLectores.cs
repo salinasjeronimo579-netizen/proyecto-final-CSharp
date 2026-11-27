@@ -26,7 +26,26 @@ public class CRegLectores
         oentlector.Correo = oentlector.Correo?.Trim() ?? string.Empty;
         oentlector.Telefono = oentlector.Telefono?.Trim() ?? string.Empty;
 
-        Validator.ValidateObject(oentlector, new ValidationContext(oentlector), validateAllProperties: true);
+        if (string.IsNullOrWhiteSpace(oentlector.Documento))
+            throw new ValidationException("El campo Documento es obligatorio.");
+        if (oentlector.Documento.Length > 20)
+            throw new ValidationException("El campo Documento no puede superar 20 caracteres.");
+        if (string.IsNullOrWhiteSpace(oentlector.Nombres))
+            throw new ValidationException("El campo Nombres es obligatorio.");
+        if (oentlector.Nombres.Length > 100)
+            throw new ValidationException("El campo Nombres no puede superar 100 caracteres.");
+        if (string.IsNullOrWhiteSpace(oentlector.Apellidos))
+            throw new ValidationException("El campo Apellidos es obligatorio.");
+        if (oentlector.Apellidos.Length > 100)
+            throw new ValidationException("El campo Apellidos no puede superar 100 caracteres.");
+        if (string.IsNullOrWhiteSpace(oentlector.Correo))
+            throw new ValidationException("El campo Correo es obligatorio.");
+        if (oentlector.Correo.Length > 254)
+            throw new ValidationException("El campo Correo no puede superar 254 caracteres.");
+        if (!new EmailAddressAttribute().IsValid(oentlector.Correo))
+            throw new ValidationException("Ingresa un correo electrónico válido.");
+        if (oentlector.Telefono.Length > 25)
+            throw new ValidationException("El campo Teléfono no puede superar 25 caracteres.");
 
         return odatlectores.Guardar_lector(oentlector);
     }
