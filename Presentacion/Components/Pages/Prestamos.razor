@@ -1,0 +1,249 @@
+@page "/prestamos"
+@using System.Data
+@using System.Security.Claims
+@using CEntidades
+@using CReglas
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Data.SqlClient
+@attribute [Authorize(Roles = "Administrador,Bibliotecario")]
+@inject CRegPrestamos reglas
+@inject CRegLectores reglaslectores
+@inject CRegLibros reglaslibros
+@inject ILogger<Prestamos> logger
+
+<PageTitle>Préstamos - Biblioteca</PageTitle>
+<h1>Préstamos y devoluciones</h1>
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="status">@mensaje</p>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <p role="alert">@error</p>
+}
+<AuthorizeView Roles="Administrador,Bibliotecario" Context="sesion">
+    <Authorized>
+        <h2>Registrar préstamo</h2>
+        <form method="post" @onsubmit="() => Registrar_prestamo(sesion.User)" @onsubmit:preventDefault>
+            <AntiforgeryToken />
+            <p>
+                <label for="lector">Lector activo</label>
+                <select id="lector" @bind="prestamo.IdLector">
+                    <option value="0">Selecciona un lector</option>
+                    @foreach (DataRow lector in lectores.Rows)
+                    {
+                        @if (lector["Estado"].ToString() == "Activo")
+                        {
+                            <option value="@lector["IdLector"]">@lector["Documento"] - @lector["Nombres"] @lector["Apellidos"]</option>
+                        }
+                    }
+                </select>
+            </p>
+            <p>
+                <label for="libro">Libro disponible</label>
+                <select id="libro" @bind="prestamo.IdLibro">
+                    <option value="0">Selecciona un libro</option>
+                    @foreach (DataRow libro in libros.Rows)
+                    {
+                        @if (Convert.ToInt32(libro["StockDisponible"]) > 0)
+                        {
+                            <option value="@libro["IdLibro"]">@libro["Titulo"] - @libro["ISBN"] (@libro["StockDisponible"] disponibles)</option>
+                        }
+                    }
+                </select>
+            </p>
+            <p>
+                <label for="dias">Días de préstamo</label>
+                <input id="dias" type="number" @bind="dias" min="1" max="365" required />
+            </p>
+            <p>
+                <label for="notas">Observaciones (opcional)</label>
+                <textarea id="notas" @bind="prestamo.Observaciones" maxlength="500"></textarea>
+            </p>
+            <button type="submit" disabled="@(!cargado)">Registrar préstamo</button>
+        </form>
+        <p>Solo se ofrecen lectores activos y libros disponibles. Se permite un máximo de 3 préstamos pendientes por lector.</p>
+        @if (idDevolver > 0)
+        {
+            <h2>Confirmar devolución</h2>
+            <p>@detalleDevolucion</p>
+            <form method="post" @onsubmit="() => Devolver_prestamo(sesion.User)" @onsubmit:preventDefault>
+                <AntiforgeryToken />
+                <p>
+                    <label for="notas-devolucion">Observaciones (opcional; vacío conserva las anteriores)</label>
+                    <textarea id="notas-devolucion" @bind="notasDevolucion" maxlength="500"></textarea>
+                </p>
+                <button type="submit">Confirmar devolución</button>
+                <button type="button" @onclick="Cancelar_devolucion">Cancelar</button>
+            </form>
+        }
+    </Authorized>
+</AuthorizeView>
+<h2>Listado de préstamos</h2>
+<p><label><input type="checkbox" @bind="incluirDevueltos" @bind:after="Cargar_datos" /> Incluir devueltos (historial)</label></p>
+<button type="button" @onclick="Cargar_datos">Actualizar</button>
+@if (prestamos.Rows.Count == 0 && cargado)
+{
+    <p>No hay préstamos para mostrar.</p>
+}
+else
+{
+    <table>
+        <caption>Préstamos de la biblioteca</caption>
+        <thead>
+            <tr>
+                <th scope="col">Lector</th>
+                <th scope="col">Libro</th>
+                <th scope="col">Préstamo</th>
+                <th scope="col">Vencimiento</th>
+                <th scope="col">Devolución</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Observaciones</th>
+                <th scope="col">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (DataRow fila in prestamos.Rows)
+            {
+                <tr>
+                    <td>@fila["Documento"] - @fila["Lector"]</td>
+                    <td>@fila["Libro"]</td>
+                    <td>@Convert.ToDateTime(fila["FechaPrestamo"]).ToString("dd/MM/yyyy")</td>
+                    <td>@Convert.ToDateTime(fila["FechaVencimiento"]).ToString("dd/MM/yyyy")</td>
+                    <td>@(fila.IsNull("FechaDevolucion") ? "Pendiente" : Convert.ToDateTime(fila["FechaDevolucion"]).ToString("dd/MM/yyyy"))</td>
+                    <td>@fila["Estado"]</td>
+                    <td>@fila["Observaciones"]</td>
+                    <td>
+                        @if (fila.IsNull("FechaDevolucion"))
+                        {
+                            <button type="button" @onclick="() => Seleccionar_devolucion(fila)">Devolver</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code
+{
+    private DataTable lectores = new DataTable();
+    private DataTable libros = new DataTable();
+    private DataTable prestamos = new DataTable();
+    private CEPrestamos prestamo = new CEPrestamos();
+    private int dias = 7;
+    private bool incluirDevueltos;
+    private bool cargado;
+    private int idDevolver;
+    private string detalleDevolucion = string.Empty;
+    private string notasDevolucion = string.Empty;
+    private string mensaje = string.Empty;
+    private string error = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        Cargar_datos();
+    }
+
+    private void Cargar_datos()
+    {
+        error = string.Empty;
+        cargado = false;
+        try
+        {
+            using DataSet dsLectores = reglaslectores.Buscar_lectores();
+            using DataSet dsLibros = reglaslibros.Buscar_libros();
+            using DataSet dsPrestamos = reglas.Listar_prestamos(incluirDevueltos);
+            lectores = dsLectores.Tables[0].Copy();
+            libros = dsLibros.Tables[0].Copy();
+            prestamos = dsPrestamos.Tables[0].Copy();
+            cargado = true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al cargar préstamos.");
+            error = "No se pudieron cargar los datos. Pulsa Actualizar para reintentar.";
+        }
+    }
+
+    private void Registrar_prestamo(ClaimsPrincipal usuario)
+    {
+        mensaje = string.Empty;
+        error = string.Empty;
+        if (!cargado)
+        {
+            error = "Carga los datos antes de registrar un préstamo.";
+            return;
+        }
+        try
+        {
+            prestamo.IdUsuarioPrestamo = Convert.ToInt32(usuario.FindFirstValue(ClaimTypes.NameIdentifier));
+            reglas.Guardar_prestamo(prestamo, dias);
+            prestamo = new CEPrestamos();
+            Cargar_datos();
+            mensaje = "Préstamo registrado correctamente. Se descontó un ejemplar disponible.";
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
+        {
+            error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al registrar préstamo.");
+            error = "No se pudo registrar el préstamo. Inténtalo nuevamente.";
+        }
+    }
+
+    private void Seleccionar_devolucion(DataRow fila)
+    {
+        idDevolver = Convert.ToInt32(fila["IdPrestamo"]);
+        detalleDevolucion = fila["Libro"] + " — " + fila["Lector"];
+        notasDevolucion = string.Empty;
+        mensaje = string.Empty;
+        error = string.Empty;
+    }
+
+    private void Cancelar_devolucion()
+    {
+        idDevolver = 0;
+    }
+
+    private void Devolver_prestamo(ClaimsPrincipal usuario)
+    {
+        mensaje = string.Empty;
+        error = string.Empty;
+        if (idDevolver <= 0)
+            return;
+        try
+        {
+            reglas.Devolver_prestamo(new CEPrestamos
+            {
+                IdPrestamo = idDevolver,
+                IdUsuarioDevolucion = Convert.ToInt32(usuario.FindFirstValue(ClaimTypes.NameIdentifier)),
+                Observaciones = notasDevolucion
+            });
+            Cancelar_devolucion();
+            Cargar_datos();
+            mensaje = "Devolución registrada correctamente. Se recuperó un ejemplar disponible.";
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
+        {
+            error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al devolver préstamo.");
+            error = "No se pudo registrar la devolución. Inténtalo nuevamente.";
+        }
+    }
+}

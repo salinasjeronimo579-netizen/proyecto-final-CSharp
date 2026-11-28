@@ -39,9 +39,20 @@ public class CDPrestamos
 
         ocmd.Parameters.Add("@IdPrestamo", SqlDbType.Int).Value = oprestamo.IdPrestamo;
         ocmd.Parameters.Add("@IdUsuarioDevolucion", SqlDbType.Int).Value = oprestamo.IdUsuarioDevolucion;
-        ocmd.Parameters.Add("@Observaciones", SqlDbType.NVarChar, 500).Value = (object?)oprestamo.Observaciones ?? DBNull.Value;
+        ocmd.Parameters.Add("@Observaciones", SqlDbType.NVarChar, 500).Value = string.IsNullOrWhiteSpace(oprestamo.Observaciones) ? DBNull.Value : oprestamo.Observaciones;
 
         ocmd.ExecuteNonQuery();
         return true;
+    }
+    public DataSet Listar_prestamos(bool incluirDevueltos = false)
+    {
+        using SqlConnection cn = oconexion.Conectar();
+        using SqlCommand ocmd = new SqlCommand("dbo.sp_Prestamos_Listar", cn);
+        ocmd.CommandType = CommandType.StoredProcedure;
+        ocmd.Parameters.Add("@IncluirDevueltos", SqlDbType.Bit).Value = incluirDevueltos;
+        using SqlDataAdapter oadapter = new SqlDataAdapter(ocmd);
+        DataSet ods = new DataSet();
+        oadapter.Fill(ods);
+        return ods;
     }
 }
