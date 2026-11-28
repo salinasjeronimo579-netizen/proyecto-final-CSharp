@@ -72,6 +72,8 @@ public class CRegLectores
             throw new ValidationException("El campo Correo es obligatorio.");
         if (oentlector.Correo.Length > 254)
             throw new ValidationException("El campo Correo no puede superar 254 caracteres.");
+        if (!new EmailAddressAttribute().IsValid(oentlector.Correo))
+            throw new ValidationException("Ingresa un correo electrónico válido.");
         if (oentlector.Telefono?.Length > 25)
             throw new ValidationException("El campo Telefono no puede superar 25 caracteres.");
 

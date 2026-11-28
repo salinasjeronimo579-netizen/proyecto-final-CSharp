@@ -139,4 +139,22 @@ public class CRegUsuarios
 
         return odatusuarios.Cambiar_estado_usuario(oentusuario);
     }
+    public static string Version_clave(string hash)
+    {
+        byte[] bytes = System.Text.Encoding.UTF8.GetBytes(hash);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+    }
+
+    public bool Validar_sesion(string nombre, string id, string rol, string version)
+    {
+        using DataSet ds = odatusuarios.Consultar_para_login_usuario(new CEUsuarios { NombreUsuario = nombre });
+        if (ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
+            return false;
+
+        DataRow fila = ds.Tables[0].Rows[0];
+        return Convert.ToBoolean(fila["Activo"])
+            && fila["IdUsuario"].ToString() == id
+            && fila["Rol"].ToString() == rol
+            && Version_clave(fila["ClaveHash"].ToString()!) == version;
+    }
 }

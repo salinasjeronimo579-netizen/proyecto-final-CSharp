@@ -13,9 +13,16 @@
 
 <PageTitle>Editar usuario - Biblioteca</PageTitle>
 <h1>Editar usuario</h1>
+<p>Los cambios de rol, estado o contraseña cierran las sesiones anteriores en un máximo de 30 segundos. El usuario deberá iniciar sesión nuevamente.</p>
 <p><a href="/admin">Volver a Admin</a></p>
-@if (!string.IsNullOrEmpty(mensaje)) { <p role="status">@mensaje</p> }
-@if (!string.IsNullOrEmpty(error)) { <p role="alert">@error</p> }
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="status">@mensaje</p>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <p role="alert">@error</p>
+}
 @if (cargado)
 {
     <AuthorizeView Roles="Administrador" Context="sesion">
@@ -54,7 +61,8 @@
 
 @code
 {
-    [Parameter] public int Id { get; set; }
+    [Parameter]
+    public int Id { get; set; }
     private CEUsuarios datos = new CEUsuarios();
     private bool cargado;
     private string mensaje = string.Empty;
@@ -94,7 +102,8 @@
 
     private void Guardar_datos(ClaimsPrincipal usuarioActual)
     {
-        if (!cargado) return;
+        if (!cargado)
+            return;
         mensaje = string.Empty;
         error = string.Empty;
         try
@@ -104,9 +113,18 @@
             reglas.Actualizar_usuario(datos);
             mensaje = "Datos guardados correctamente.";
         }
-        catch (ValidationException ex) { error = ex.Message; }
-        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100) { error = ex.Message; }
-        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627) { error = "Ya existe un registro con esos datos."; }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+        {
+            error = "Ya existe un registro con esos datos.";
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al guardar el registro.");
@@ -116,7 +134,8 @@
 
     private void Guardar_estado(ClaimsPrincipal usuarioActual)
     {
-        if (!cargado) return;
+        if (!cargado)
+            return;
         mensaje = string.Empty;
         error = string.Empty;
         try
@@ -126,9 +145,18 @@
             reglas.Cambiar_estado_usuario(datos);
             mensaje = "Estado guardados correctamente.";
         }
-        catch (ValidationException ex) { error = ex.Message; }
-        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100) { error = ex.Message; }
-        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627) { error = "Ya existe un registro con esos datos."; }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+        {
+            error = "Ya existe un registro con esos datos.";
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al guardar el registro.");
@@ -138,7 +166,8 @@
 
     private void Cambiar_contrasena()
     {
-        if (!cargado) return;
+        if (!cargado)
+            return;
         mensaje = string.Empty;
         error = string.Empty;
         try
@@ -150,7 +179,10 @@
             confirmacion = string.Empty;
             mensaje = "Contraseña actualizada correctamente.";
         }
-        catch (ValidationException ex) { error = ex.Message; }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al cambiar contraseña.");

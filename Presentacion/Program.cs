@@ -1,4 +1,6 @@
 using Presentacion.Components;
+using Presentacion.Seguridad;
+using Microsoft.AspNetCore.Components.Authorization;
 using CReglas;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +36,10 @@ builder.Services.AddScoped(sp => new CRegCategorias(
     sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
         ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
 
+builder.Services.AddScoped(sp => new CRegPrestamos(
+    sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
+        ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD'.")));
+
 // Una instancia conserva los intentos mientras la aplicación está encendida.
 builder.Services.AddSingleton(sp => new CRegLogin(
     sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
@@ -44,6 +50,15 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     {
         options.LoginPath = "/login"; //si el usuario no esta autenticado lo redirige a esta ruta
         options.ExpireTimeSpan = TimeSpan.FromHours(2); //tiempo que durara la sesión
+        options.Events.OnValidatePrincipal = async contexto =>
+        {
+            var reglas = contexto.HttpContext.RequestServices.GetRequiredService<CRegUsuarios>();
+            if (!SesionUsuarios.Validar_usuario(contexto.Principal!, reglas))
+            {
+                contexto.RejectPrincipal();
+                await contexto.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -51,6 +66,8 @@ builder.Services.AddCascadingAuthenticationState();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddScoped<AuthenticationStateProvider, SesionUsuarios>();
 
 var app = builder.Build();
 
@@ -93,7 +110,8 @@ app.MapPost("/auth/login", async (
         {
             new Claim(ClaimTypes.NameIdentifier, fila["IdUsuario"].ToString() ?? ""),
             new Claim(ClaimTypes.Name, fila["NombreUsuario"].ToString() ?? ""),
-            new Claim(ClaimTypes.Role, fila["Rol"].ToString() ?? "")
+            new Claim(ClaimTypes.Role, fila["Rol"].ToString() ?? ""),
+            new Claim("VersionClave", CRegUsuarios.Version_clave(fila["ClaveHash"].ToString()!))
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

@@ -14,8 +14,14 @@
 <PageTitle>Editar lector - Biblioteca</PageTitle>
 <h1>Editar lector</h1>
 <p><a href="/admin">Volver a Admin</a></p>
-@if (!string.IsNullOrEmpty(mensaje)) { <p role="status">@mensaje</p> }
-@if (!string.IsNullOrEmpty(error)) { <p role="alert">@error</p> }
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="status">@mensaje</p>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <p role="alert">@error</p>
+}
 @if (cargado)
 {
     <AuthorizeView Roles="Administrador" Context="sesion">
@@ -59,7 +65,8 @@
 
 @code
 {
-    [Parameter] public int Id { get; set; }
+    [Parameter]
+    public int Id { get; set; }
     private CELectores datos = new CELectores();
     private bool cargado;
     private string mensaje = string.Empty;
@@ -99,7 +106,8 @@
 
     private void Guardar_datos()
     {
-        if (!cargado) return;
+        if (!cargado)
+            return;
         mensaje = string.Empty;
         error = string.Empty;
         try
@@ -107,9 +115,18 @@
             reglas.Actualizar_lector(datos);
             mensaje = "Datos guardados correctamente.";
         }
-        catch (ValidationException ex) { error = ex.Message; }
-        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100) { error = ex.Message; }
-        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627) { error = "Ya existe un registro con esos datos."; }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+        {
+            error = "Ya existe un registro con esos datos.";
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al guardar el registro.");
@@ -119,7 +136,8 @@
 
     private void Guardar_estado()
     {
-        if (!cargado) return;
+        if (!cargado)
+            return;
         mensaje = string.Empty;
         error = string.Empty;
         try
@@ -127,9 +145,18 @@
             reglas.Cambiar_estado_lector(datos);
             mensaje = "Estado guardados correctamente.";
         }
-        catch (ValidationException ex) { error = ex.Message; }
-        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100) { error = ex.Message; }
-        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627) { error = "Ya existe un registro con esos datos."; }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+        {
+            error = "Ya existe un registro con esos datos.";
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al guardar el registro.");
