@@ -1,0 +1,160 @@
+@page "/admin/usuarios/editar/{Id:int}"
+@using System.Data
+@using CEntidades
+@using CReglas
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using Microsoft.Data.SqlClient
+@attribute [Authorize(Roles = "Administrador")]
+@inject CRegUsuarios reglas
+@inject ILogger<EditarUsuarios> logger
+
+<PageTitle>Editar usuario - Biblioteca</PageTitle>
+<h1>Editar usuario</h1>
+<p><a href="/admin">Volver a Admin</a></p>
+@if (!string.IsNullOrEmpty(mensaje)) { <p role="status">@mensaje</p> }
+@if (!string.IsNullOrEmpty(error)) { <p role="alert">@error</p> }
+@if (cargado)
+{
+    <AuthorizeView Roles="Administrador" Context="sesion">
+        <Authorized>
+            <p>Usuario: @datos.NombreUsuario (no se modifica).</p>
+            <form method="post" @onsubmit="() => Guardar_datos(sesion.User)" @onsubmit:preventDefault>
+                <AntiforgeryToken />
+                <p>
+                    <label for="NombreCompleto">Nombre completo</label>
+                    <input id="NombreCompleto" type="text" @bind="datos.NombreCompleto" maxlength="150" required />
+                </p>
+                <p>
+                    <label for="rol">Rol</label>
+                    <select id="rol" @bind="datos.Rol"><option>Administrador</option><option>Bibliotecario</option></select>
+                </p>
+                <button type="submit">Guardar datos</button>
+            </form>
+            <h2>Estado</h2>
+            <form method="post" @onsubmit="() => Guardar_estado(sesion.User)" @onsubmit:preventDefault>
+                <AntiforgeryToken />
+                <p><label><input type="checkbox" @bind="datos.Activo" /> Usuario activo</label></p>
+                <button type="submit">Guardar estado</button>
+            </form>
+            <h2>Cambiar contraseña</h2>
+            <form method="post" @onsubmit="Cambiar_contrasena" @onsubmit:preventDefault>
+                <AntiforgeryToken />
+                <p><label for="clave">Nueva contraseña (mínimo 8 caracteres)</label>
+                    <input id="clave" type="password" @bind="contrasena" minlength="8" autocomplete="new-password" required /></p>
+                <p><label for="confirmacion">Repetir contraseña</label>
+                    <input id="confirmacion" type="password" @bind="confirmacion" minlength="8" autocomplete="new-password" required /></p>
+                <button type="submit">Cambiar contraseña</button>
+            </form>
+        </Authorized>
+    </AuthorizeView>
+}
+
+@code
+{
+    [Parameter] public int Id { get; set; }
+    private CEUsuarios datos = new CEUsuarios();
+    private bool cargado;
+    private string mensaje = string.Empty;
+    private string error = string.Empty;
+    private string contrasena = string.Empty;
+    private string confirmacion = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        cargado = false;
+        error = string.Empty;
+        mensaje = string.Empty;
+        try
+        {
+            using DataSet ds = reglas.Listar_usuarios(true);
+            foreach (DataRow fila in ds.Tables[0].Rows)
+            {
+                if (Convert.ToInt32(fila["IdUsuario"]) == Id)
+                {
+                    datos = new CEUsuarios { IdUsuario = Id };
+                    datos.NombreCompleto = fila["NombreCompleto"].ToString()!;
+                    datos.Rol = fila["Rol"].ToString()!;
+                    datos.NombreUsuario = fila["NombreUsuario"].ToString()!;
+                    datos.Activo = Convert.ToBoolean(fila["Activo"]);
+                    cargado = true;
+                    return;
+                }
+            }
+            error = "No se encontró el registro solicitado.";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al cargar el registro.");
+            error = "No se pudo cargar el registro. Vuelve a Admin e inténtalo nuevamente.";
+        }
+    }
+
+    private void Guardar_datos(ClaimsPrincipal usuarioActual)
+    {
+        if (!cargado) return;
+        mensaje = string.Empty;
+        error = string.Empty;
+        try
+        {
+            if (usuarioActual.FindFirstValue(ClaimTypes.NameIdentifier) == Id.ToString() && (datos.Rol != "Administrador"))
+                throw new ValidationException("No puedes quitarte el rol de administrador ni desactivar tu propia cuenta.");
+            reglas.Actualizar_usuario(datos);
+            mensaje = "Datos guardados correctamente.";
+        }
+        catch (ValidationException ex) { error = ex.Message; }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100) { error = ex.Message; }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627) { error = "Ya existe un registro con esos datos."; }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al guardar el registro.");
+            error = "No se pudo guardar. Revisa los datos e inténtalo nuevamente.";
+        }
+    }
+
+    private void Guardar_estado(ClaimsPrincipal usuarioActual)
+    {
+        if (!cargado) return;
+        mensaje = string.Empty;
+        error = string.Empty;
+        try
+        {
+            if (usuarioActual.FindFirstValue(ClaimTypes.NameIdentifier) == Id.ToString() && (!datos.Activo))
+                throw new ValidationException("No puedes quitarte el rol de administrador ni desactivar tu propia cuenta.");
+            reglas.Cambiar_estado_usuario(datos);
+            mensaje = "Estado guardados correctamente.";
+        }
+        catch (ValidationException ex) { error = ex.Message; }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100) { error = ex.Message; }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627) { error = "Ya existe un registro con esos datos."; }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al guardar el registro.");
+            error = "No se pudo guardar. Revisa los datos e inténtalo nuevamente.";
+        }
+    }
+
+    private void Cambiar_contrasena()
+    {
+        if (!cargado) return;
+        mensaje = string.Empty;
+        error = string.Empty;
+        try
+        {
+            if (contrasena != confirmacion)
+                throw new ValidationException("Las contraseñas no coinciden.");
+            reglas.Cambiar_contrasena_usuario(datos, contrasena);
+            contrasena = string.Empty;
+            confirmacion = string.Empty;
+            mensaje = "Contraseña actualizada correctamente.";
+        }
+        catch (ValidationException ex) { error = ex.Message; }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al cambiar contraseña.");
+            error = "No se pudo cambiar la contraseña. Inténtalo nuevamente.";
+        }
+    }
+}

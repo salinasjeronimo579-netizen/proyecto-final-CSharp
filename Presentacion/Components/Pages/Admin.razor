@@ -31,6 +31,7 @@ else
                 <th scope="col">Nombre completo</th>
                 <th scope="col">Rol</th>
                 <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -41,6 +42,7 @@ else
                     <td>@usuario["NombreCompleto"]</td>
                     <td>@usuario["Rol"]</td>
                     <td>@(Convert.ToBoolean(usuario["Activo"]) ? "Activo" : "Inactivo")</td>
+                    <td><a href="@($"/admin/usuarios/editar/{usuario["IdUsuario"]}")">Editar / estado / contraseña</a></td>
                 </tr>
             }
         </tbody>
@@ -70,6 +72,7 @@ else
                 <th scope="col">Correo</th>
                 <th scope="col">Teléfono</th>
                 <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -82,6 +85,7 @@ else
                     <td>@lector["Correo"]</td>
                     <td>@lector["Telefono"]</td>
                     <td>@lector["Estado"]</td>
+                    <td><a href="@($"/admin/lectores/editar/{lector["IdLector"]}")">Editar / estado</a></td>
                 </tr>
             }
         </tbody>

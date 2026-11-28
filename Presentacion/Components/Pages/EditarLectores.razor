@@ -1,0 +1,139 @@
+@page "/admin/lectores/editar/{Id:int}"
+@using System.Data
+@using CEntidades
+@using CReglas
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using Microsoft.Data.SqlClient
+@attribute [Authorize(Roles = "Administrador")]
+@inject CRegLectores reglas
+@inject ILogger<EditarLectores> logger
+
+<PageTitle>Editar lector - Biblioteca</PageTitle>
+<h1>Editar lector</h1>
+<p><a href="/admin">Volver a Admin</a></p>
+@if (!string.IsNullOrEmpty(mensaje)) { <p role="status">@mensaje</p> }
+@if (!string.IsNullOrEmpty(error)) { <p role="alert">@error</p> }
+@if (cargado)
+{
+    <AuthorizeView Roles="Administrador" Context="sesion">
+        <Authorized>
+            <form method="post" @onsubmit="Guardar_datos" @onsubmit:preventDefault>
+                <AntiforgeryToken />
+                <p>
+                    <label for="Documento">Documento</label>
+                    <input id="Documento" type="text" @bind="datos.Documento" maxlength="20" required />
+                </p>
+                <p>
+                    <label for="Nombres">Nombres</label>
+                    <input id="Nombres" type="text" @bind="datos.Nombres" maxlength="100" required />
+                </p>
+                <p>
+                    <label for="Apellidos">Apellidos</label>
+                    <input id="Apellidos" type="text" @bind="datos.Apellidos" maxlength="100" required />
+                </p>
+                <p>
+                    <label for="Correo">Correo</label>
+                    <input id="Correo" type="email" @bind="datos.Correo" maxlength="254" required />
+                </p>
+                <p>
+                    <label for="Telefono">Teléfono (opcional)</label>
+                    <input id="Telefono" type="text" @bind="datos.Telefono" maxlength="25"  />
+                </p>
+                <button type="submit">Guardar datos</button>
+            </form>
+            <h2>Estado</h2>
+            <form method="post" @onsubmit="Guardar_estado" @onsubmit:preventDefault>
+                <AntiforgeryToken />
+                <p>
+                    <label for="estado">Estado del lector</label>
+                    <select id="estado" @bind="datos.Estado"><option>Activo</option><option>Suspendido</option><option>Inactivo</option></select>
+                </p>
+                <button type="submit">Guardar estado</button>
+            </form>
+        </Authorized>
+    </AuthorizeView>
+}
+
+@code
+{
+    [Parameter] public int Id { get; set; }
+    private CELectores datos = new CELectores();
+    private bool cargado;
+    private string mensaje = string.Empty;
+    private string error = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        cargado = false;
+        error = string.Empty;
+        mensaje = string.Empty;
+        try
+        {
+            using DataSet ds = reglas.Buscar_lectores();
+            foreach (DataRow fila in ds.Tables[0].Rows)
+            {
+                if (Convert.ToInt32(fila["IdLector"]) == Id)
+                {
+                    datos = new CELectores { IdLector = Id };
+                    datos.Documento = fila["Documento"].ToString()!;
+                    datos.Nombres = fila["Nombres"].ToString()!;
+                    datos.Apellidos = fila["Apellidos"].ToString()!;
+                    datos.Correo = fila["Correo"].ToString()!;
+                    datos.Telefono = fila["Telefono"].ToString()!;
+                    datos.Estado = fila["Estado"].ToString()!;
+                    cargado = true;
+                    return;
+                }
+            }
+            error = "No se encontró el registro solicitado.";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al cargar el registro.");
+            error = "No se pudo cargar el registro. Vuelve a Admin e inténtalo nuevamente.";
+        }
+    }
+
+    private void Guardar_datos()
+    {
+        if (!cargado) return;
+        mensaje = string.Empty;
+        error = string.Empty;
+        try
+        {
+            reglas.Actualizar_lector(datos);
+            mensaje = "Datos guardados correctamente.";
+        }
+        catch (ValidationException ex) { error = ex.Message; }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100) { error = ex.Message; }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627) { error = "Ya existe un registro con esos datos."; }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al guardar el registro.");
+            error = "No se pudo guardar. Revisa los datos e inténtalo nuevamente.";
+        }
+    }
+
+    private void Guardar_estado()
+    {
+        if (!cargado) return;
+        mensaje = string.Empty;
+        error = string.Empty;
+        try
+        {
+            reglas.Cambiar_estado_lector(datos);
+            mensaje = "Estado guardados correctamente.";
+        }
+        catch (ValidationException ex) { error = ex.Message; }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100) { error = ex.Message; }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627) { error = "Ya existe un registro con esos datos."; }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al guardar el registro.");
+            error = "No se pudo guardar. Revisa los datos e inténtalo nuevamente.";
+        }
+    }
+}
