@@ -4,31 +4,53 @@
 @using CReglas
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Authorization
-@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.Data.SqlClient
 @attribute [Authorize(Roles = "Administrador,Bibliotecario")]
 @inject CRegLibros reglas
 @inject CRegCategorias reglascategorias
-@inject AuthenticationStateProvider autenticacion
 @inject ILogger<RegistroLibros> logger
 
 <PageTitle>Registrar libro - Biblioteca</PageTitle>
-
 <h1>Registrar libro</h1>
-<p>Todos los campos son obligatorios. La cantidad de ejemplares puede ser cero.</p>
 
-@if (!string.IsNullOrEmpty(errorCategorias))
+@if (categorias.Rows.Count == 0)
 {
-    <p role="alert">@errorCategorias</p>
+    <p>No hay categorías disponibles. Necesitas una categoría activa para registrar libros.</p>
 }
-@if (categorias is null || categorias.Rows.Count == 0)
-{
-    @if (string.IsNullOrEmpty(errorCategorias))
-    {
-        <p role="status">No hay categorías activas. Necesitas una categoría activa para registrar libros.</p>
-    }
-}
-<button type="button" @onclick="Cargar_categorias" disabled="@guardando">Actualizar categorías</button>
+<button type="button" @onclick="Cargar_categorias">Actualizar categorías</button>
+
+<form method="post" @onsubmit="Guardar_libro" @onsubmit:preventDefault>
+    <AntiforgeryToken />
+
+    <p>
+        <label for="categoria">Categoría</label>
+        <select id="categoria" @bind="oentlibro.IdCategoria">
+            <option value="0">Selecciona una categoría</option>
+            @foreach (DataRow categoria in categorias.Rows)
+            {
+                <option value="@categoria["IdCategoria"]">@categoria["Nombre"]</option>
+            }
+        </select>
+    </p>
+    <p>
+        <label for="isbn">ISBN</label>
+        <input id="isbn" type="text" @bind="oentlibro.ISBN1" maxlength="13" required />
+    </p>
+    <p>
+        <label for="titulo">Título</label>
+        <input id="titulo" type="text" @bind="oentlibro.Titulo" maxlength="200" required />
+    </p>
+    <p>
+        <label for="autor">Autor</label>
+        <input id="autor" type="text" @bind="oentlibro.Autor" maxlength="200" required />
+    </p>
+    <p>
+        <label for="cantidad">Cantidad de ejemplares</label>
+        <input id="cantidad" type="number" @bind="oentlibro.StockTotal" min="0" max="2147483647" step="1" required />
+    </p>
+
+    <button type="submit" disabled="@(categorias.Rows.Count == 0)">Registrar libro</button>
+</form>
 
 @if (!string.IsNullOrEmpty(mensaje))
 {
@@ -39,58 +61,15 @@
     <p role="alert">@error</p>
 }
 
-<EditForm Model="oentlibro" OnValidSubmit="Guardar_libro" OnInvalidSubmit="Mostrar_errores" FormName="registro-libro">
-    <DataAnnotationsValidator />
-    <fieldset disabled="@(guardando || categorias is null || categorias.Rows.Count == 0)">
-        <legend>Datos del libro</legend>
-        <div>
-            <label for="categoria">Categoría</label>
-            <InputSelect id="categoria" @bind-Value="oentlibro.IdCategoria" aria-describedby="error-categoria">
-                <option value="0">Selecciona una categoría</option>
-                @if (categorias is not null)
-                {
-                    @foreach (DataRow categoria in categorias.Rows)
-                    {
-                        <option value="@categoria["IdCategoria"]">@categoria["Nombre"]</option>
-                    }
-                }
-            </InputSelect>
-            <ValidationMessage id="error-categoria" For="@(() => oentlibro.IdCategoria)" />
-        </div>
-        <div>
-            <label for="isbn">ISBN</label>
-            <InputText id="isbn" @bind-Value="oentlibro.ISBN1" maxlength="13" required aria-describedby="error-isbn" />
-            <ValidationMessage id="error-isbn" For="@(() => oentlibro.ISBN1)" />
-        </div>
-        <div>
-            <label for="titulo">Título</label>
-            <InputText id="titulo" @bind-Value="oentlibro.Titulo" maxlength="200" required aria-describedby="error-titulo" />
-            <ValidationMessage id="error-titulo" For="@(() => oentlibro.Titulo)" />
-        </div>
-        <div>
-            <label for="autor">Autor</label>
-            <InputText id="autor" @bind-Value="oentlibro.Autor" maxlength="200" required aria-describedby="error-autor" />
-            <ValidationMessage id="error-autor" For="@(() => oentlibro.Autor)" />
-        </div>
-        <div>
-            <label for="stock-total">Cantidad de ejemplares</label>
-            <InputNumber id="stock-total" @bind-Value="oentlibro.StockTotal" min="0" max="2147483647" step="1" required
-                         ParsingErrorMessage="Ingresa una cantidad de ejemplares entera válida." aria-describedby="error-stock" />
-            <ValidationMessage id="error-stock" For="@(() => oentlibro.StockTotal)" />
-        </div>
-        <button type="submit" disabled="@guardando">@(guardando ? "Registrando..." : "Registrar libro")</button>
-    </fieldset>
-</EditForm>
-
 <p><a href="/inicio">Volver al inicio</a></p>
 
-@code {
-    private CELibros oentlibro = new();
+@code
+{
+    private CELibros oentlibro = new CELibros();
     private string mensaje = string.Empty;
     private string error = string.Empty;
-    private bool guardando;
-    private DataTable? categorias;
-    private string errorCategorias = string.Empty;
+
+    private DataTable categorias = new DataTable();
 
     protected override void OnInitialized()
     {
@@ -99,81 +78,54 @@
 
     private void Cargar_categorias()
     {
-        errorCategorias = string.Empty;
+        error = string.Empty;
         try
         {
             using DataSet ds = reglascategorias.Listar_categorias();
             categorias = ds.Tables[0].Copy();
-            if (!categorias.AsEnumerable().Any(fila => Convert.ToInt32(fila["IdCategoria"]) == oentlibro.IdCategoria))
-                oentlibro.IdCategoria = 0;
+            oentlibro.IdCategoria = 0;
         }
         catch (Exception ex)
         {
-            categorias = null;
             logger.LogError(ex, "No se pudieron cargar las categorías.");
-            errorCategorias = "No se pudieron cargar las categorías. Pulsa Actualizar categorías para reintentar.";
+            error = "No se pudieron cargar las categorías. Pulsa Actualizar categorías para reintentar.";
         }
     }
 
-    private void Mostrar_errores()
+    private void Guardar_libro()
     {
-        mensaje = string.Empty;
-        error = "Revisa los campos indicados antes de registrar el libro.";
-    }
-
-    private async Task Guardar_libro()
-    {
-        if (guardando)
-            return;
-
-        guardando = true;
         mensaje = string.Empty;
         error = string.Empty;
 
         try
         {
-            var usuario = (await autenticacion.GetAuthenticationStateAsync()).User;
-            if (usuario.Identity?.IsAuthenticated != true ||
-                (!usuario.IsInRole("Administrador") && !usuario.IsInRole("Bibliotecario")))
+            bool guardar = reglas.Guardar_libro(oentlibro);
+            if (guardar)
             {
-                error = "No tienes permiso para registrar libros. Inicia sesión con una cuenta autorizada.";
-                return;
+                mensaje = "Libro registrado correctamente.";
+                oentlibro = new CELibros();
             }
-
-            if (!reglas.Guardar_libro(oentlibro))
+            else
             {
                 error = "No se pudo registrar el libro. Inténtalo nuevamente.";
-                return;
             }
-
-            mensaje = "Libro registrado correctamente.";
-            oentlibro = new CELibros();
         }
         catch (ValidationException ex)
         {
             error = ex.Message;
         }
-        catch (SqlException ex) when (ex.Number is 50032 or 2601 or 2627)
+        catch (SqlException ex) when (ex.Number == 50030 || ex.Number == 50031 || ex.Number == 50032)
         {
-            error = "Ya existe un libro con ese ISBN. Revisa el ISBN ingresado.";
+            error = ex.Message;
         }
-        catch (SqlException ex) when (ex.Number == 50031)
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
         {
-            error = "La categoría seleccionada no existe o está inactiva. Selecciona una categoría activa.";
-            Cargar_categorias();
-        }
-        catch (SqlException ex) when (ex.Number == 50030)
-        {
-            error = "La cantidad de ejemplares no puede ser negativa.";
+            error = "Ya existe un libro con ese ISBN.";
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "No se pudo registrar el libro.");
-            error = "No se pudo registrar el libro. Inténtalo nuevamente. Si el problema continúa, contacta al administrador.";
-        }
-        finally
-        {
-            guardando = false;
+            error = "No se pudo registrar el libro. Inténtalo nuevamente.";
         }
     }
 }
