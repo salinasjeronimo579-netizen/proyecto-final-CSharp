@@ -30,8 +30,10 @@
 
         <p>
             <label for="clave">Contraseña</label>
-            <input id="clave" name="password" @bind="contrasena" type="password" autocomplete="new-password" required />
+            <input id="clave" name="password" @bind="contrasena" type="password" autocomplete="new-password" minlength="8" aria-describedby="ayuda-clave" required />
         </p>
+
+        <p id="ayuda-clave">La contraseña debe tener al menos 8 caracteres.</p>
 
         <p>
             <label for="rol">Rol</label>

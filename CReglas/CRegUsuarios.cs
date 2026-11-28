@@ -35,8 +35,10 @@ public class CRegUsuarios
 
         if (string.IsNullOrEmpty(contrasena))
         {
-            throw new Exception("La contraseña es obligatoria.");
+            throw new ValidationException("La contraseña es obligatoria.");
         }
+        if (contrasena.Length < 8)
+            throw new ValidationException("La contraseña debe tener al menos 8 caracteres.");
 
         oentusuario.ClaveHash = BCrypt.Net.BCrypt.HashPassword(contrasena);
 

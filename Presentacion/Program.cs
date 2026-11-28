@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication;
 using CEntidades;
 using System.Data;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Antiforgery;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +34,11 @@ builder.Services.AddScoped(sp => new CRegCategorias(
     sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
         ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
 
+// Una instancia conserva los intentos mientras la aplicación está encendida.
+builder.Services.AddSingleton(sp => new CRegLogin(
+    sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
+        ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD'.")));
+
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -56,52 +62,62 @@ app.MapPost("/auth/login", async (
     HttpContext httpContext,
     [FromForm] string usuario,
     [FromForm] string password,
-    CRegUsuarios reglas) =>
+    CRegLogin reglas,
+    ILogger<Program> logger) =>
 {
-    var datosLogin = new CEUsuarios
+    if (string.IsNullOrWhiteSpace(usuario) || usuario.Length > 50 || string.IsNullOrWhiteSpace(password))
     {
-        NombreUsuario = usuario
-    };
-
-    if (string.IsNullOrWhiteSpace(usuario) ||
-        usuario.Length > 50 ||
-        string.IsNullOrWhiteSpace(password))
-    {
-        return Results.Redirect("/login?error=true");
+        return Results.Redirect("/login?error=" + Uri.EscapeDataString("Escribe un usuario válido y su contraseña."));
     }
 
+    var datosLogin = new CEUsuarios { NombreUsuario = usuario.Trim() };
     DataSet user;
-
     try
     {
-        user = reglas.Consultar_para_login_usuario(datosLogin, password);
+        user = reglas.Consultar_login(datosLogin, password);
     }
-    catch (UnauthorizedAccessException)
+    catch (UnauthorizedAccessException ex)
     {
-        return Results.Redirect("/login?error=true");
+        return Results.Redirect("/login?error=" + Uri.EscapeDataString(ex.Message));
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "No se pudo iniciar sesión.");
+        return Results.Redirect("/login?error=" + Uri.EscapeDataString("No se pudo iniciar sesión. Inténtalo nuevamente más tarde."));
     }
 
-    if (user == null || user.Tables.Count == 0 || user.Tables[0].Rows.Count == 0)
+    using (user)
     {
-        return Results.Redirect("/login?error=true");
+        var fila = user.Tables[0].Rows[0];
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, fila["IdUsuario"].ToString() ?? ""),
+            new Claim(ClaimTypes.Name, fila["NombreUsuario"].ToString() ?? ""),
+            new Claim(ClaimTypes.Role, fila["Rol"].ToString() ?? "")
+        };
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var principal = new ClaimsPrincipal(identity);
+        await httpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
     }
-
-    var fila = user.Tables[0].Rows[0];
-
-    var claims = new List<Claim>
-    {
-        new Claim(ClaimTypes.NameIdentifier, fila["IdUsuario"].ToString() ?? ""),
-        new Claim(ClaimTypes.Name, fila["NombreUsuario"].ToString() ?? ""),
-        new Claim(ClaimTypes.Role, fila["Rol"].ToString() ?? "")
-    };
-
-    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-    var principal = new ClaimsPrincipal(identity);
-
-    await httpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
     return Results.Redirect("/");
 });
+
+app.MapPost("/auth/logout", async (HttpContext httpContext, IAntiforgery antiforgery) =>
+{
+    try
+    {
+        await antiforgery.ValidateRequestAsync(httpContext);
+    }
+    catch (AntiforgeryValidationException)
+    {
+        return Results.BadRequest("No se pudo cerrar sesión. Recarga la página e inténtalo nuevamente.");
+    }
+
+    await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.Redirect("/login?cerrada=true");
+}).RequireAuthorization();
 
 // VALIDACIÓN PARA REGISTRAR USUARIOS
 app.MapPost("/usuarios/registro", (

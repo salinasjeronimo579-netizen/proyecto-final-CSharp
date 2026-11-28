@@ -1,8 +1,19 @@
 @inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
 
 <nav aria-label="Navegación principal">
     <NavLink href="/inicio">Inicio</NavLink>
-    <NavLink href="/login">Iniciar sesión</NavLink>
+    <AuthorizeView>
+        <Authorized>
+            <form method="post" action="/auth/logout">
+                <AntiforgeryToken />
+                <button type="submit">Cerrar sesión</button>
+            </form>
+        </Authorized>
+        <NotAuthorized>
+            <NavLink href="/login">Iniciar sesión</NavLink>
+        </NotAuthorized>
+    </AuthorizeView>
 </nav>
 
 <main>

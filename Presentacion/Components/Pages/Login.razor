@@ -28,3 +28,21 @@
 
     <button type="submit">Iniciar sesión</button>
 </form>
+
+@if (!string.IsNullOrEmpty(Error))
+{
+    <p role="alert">@Error</p>
+}
+@if (Cerrada == "true")
+{
+    <p role="status">Sesión cerrada correctamente.</p>
+}
+
+@code
+{
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+
+    [SupplyParameterFromQuery(Name = "cerrada")]
+    public string? Cerrada { get; set; }
+}
