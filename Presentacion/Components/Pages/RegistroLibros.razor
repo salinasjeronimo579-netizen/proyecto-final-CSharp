@@ -1,4 +1,5 @@
 @page "/libros/registro"
+@page "/libros/editar/{IdLibro:int}"
 @using System.Data
 @using CEntidades
 @using CReglas
@@ -10,8 +11,8 @@
 @inject CRegCategorias reglascategorias
 @inject ILogger<RegistroLibros> logger
 
-<PageTitle>Registrar libro - Biblioteca</PageTitle>
-<h1>Registrar libro</h1>
+<PageTitle>@(IdLibro > 0 ? "Editar libro" : "Registrar libro") - Biblioteca</PageTitle>
+<h1>@(IdLibro > 0 ? "Editar libro" : "Registrar libro")</h1>
 
 @if (categorias.Rows.Count == 0)
 {
@@ -49,7 +50,8 @@
         <input id="cantidad" type="number" @bind="oentlibro.StockTotal" min="0" max="2147483647" step="1" required />
     </p>
 
-    <button type="submit" disabled="@(categorias.Rows.Count == 0)">Registrar libro</button>
+    <p>El stock disponible se calcula descontando los ejemplares prestados. No puedes reducir el total por debajo de los préstamos activos.</p>
+    <button type="submit" disabled="@(categorias.Rows.Count == 0 || !libroCargado)">@(IdLibro > 0 ? "Guardar cambios" : "Registrar libro")</button>
 </form>
 
 @if (!string.IsNullOrEmpty(mensaje))
@@ -61,19 +63,64 @@
     <p role="alert">@error</p>
 }
 
-<p><a href="/inicio">Volver al inicio</a></p>
+<p><a href="/inventario">Volver al inventario</a></p>
 
 @code
 {
+    [Parameter]
+    public int IdLibro { get; set; }
+
+    private bool libroCargado;
     private CELibros oentlibro = new CELibros();
     private string mensaje = string.Empty;
     private string error = string.Empty;
 
     private DataTable categorias = new DataTable();
 
-    protected override void OnInitialized()
+    protected override void OnParametersSet()
     {
+        mensaje = string.Empty;
+        oentlibro = new CELibros();
+        libroCargado = IdLibro == 0;
         Cargar_categorias();
+        if (IdLibro != 0)
+            Cargar_libro();
+    }
+
+    private void Cargar_libro()
+    {
+        try
+        {
+            using DataSet ds = reglas.Consultar_libro(new CELibros { IdLibro = IdLibro });
+            if (ds.Tables[0].Rows.Count == 0)
+            {
+                error = "El libro no existe.";
+                return;
+            }
+
+            DataRow fila = ds.Tables[0].Rows[0];
+            if (!Convert.ToBoolean(fila["Activo"]))
+            {
+                error = "El libro ya fue retirado del inventario.";
+                return;
+            }
+
+            oentlibro = new CELibros
+            {
+                IdLibro = Convert.ToInt32(fila["IdLibro"]),
+                IdCategoria = Convert.ToInt32(fila["IdCategoria"]),
+                ISBN1 = fila["ISBN"].ToString()!,
+                Titulo = fila["Titulo"].ToString()!,
+                Autor = fila["Autor"].ToString()!,
+                StockTotal = Convert.ToInt32(fila["StockTotal"])
+            };
+            libroCargado = true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo cargar el libro.");
+            error = "No se pudo cargar el libro. Vuelve al inventario e inténtalo nuevamente.";
+        }
     }
 
     private void Cargar_categorias()
@@ -96,25 +143,39 @@
     {
         mensaje = string.Empty;
         error = string.Empty;
+        if (!libroCargado)
+        {
+            error = "Primero debes cargar un libro válido.";
+            return;
+        }
 
         try
         {
-            bool guardar = reglas.Guardar_libro(oentlibro);
+            bool guardar;
+            if (IdLibro > 0)
+                guardar = reglas.Actualizar_libro(oentlibro);
+            else
+                guardar = reglas.Guardar_libro(oentlibro);
             if (guardar)
             {
-                mensaje = "Libro registrado correctamente.";
-                oentlibro = new CELibros();
+                if (IdLibro > 0)
+                    mensaje = "Libro actualizado correctamente.";
+                else
+                {
+                    mensaje = "Libro registrado correctamente.";
+                    oentlibro = new CELibros();
+                }
             }
             else
             {
-                error = "No se pudo registrar el libro. Inténtalo nuevamente.";
+                error = "No se pudo guardar el libro. Inténtalo nuevamente.";
             }
         }
         catch (ValidationException ex)
         {
             error = ex.Message;
         }
-        catch (SqlException ex) when (ex.Number == 50030 || ex.Number == 50031 || ex.Number == 50032)
+        catch (SqlException ex) when (ex.Number == 50030 || ex.Number == 50031 || ex.Number == 50032 || ex.Number == 50033 || ex.Number == 50034)
         {
             error = ex.Message;
         }
@@ -124,8 +185,8 @@
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "No se pudo registrar el libro.");
-            error = "No se pudo registrar el libro. Inténtalo nuevamente.";
+            logger.LogError(ex, "No se pudo guardar el libro.");
+            error = "No se pudo guardar el libro. Inténtalo nuevamente.";
         }
     }
 }

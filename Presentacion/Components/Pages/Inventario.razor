@@ -1,0 +1,147 @@
+@page "/inventario"
+@using System.Data
+@using CReglas
+@using CEntidades
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.Data.SqlClient
+@attribute [Authorize(Roles = "Administrador,Bibliotecario")]
+@inject CRegLibros reglas
+@inject ILogger<Inventario> logger
+
+<PageTitle>Inventario - Biblioteca</PageTitle>
+<h1>Inventario</h1>
+<p><a href="/libros/registro">Añadir libro</a></p>
+<button type="button" @onclick="Cargar_libros">Actualizar inventario</button>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="status">@mensaje</p>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <p role="alert">@error</p>
+}
+@if (idEliminar > 0)
+{
+    <p>¿Eliminar «@tituloEliminar» del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.</p>
+    <button type="button" @onclick="Eliminar_libro">Confirmar eliminación</button>
+    <button type="button" @onclick="Cancelar_eliminacion">Cancelar</button>
+}
+
+@if (libros.Rows.Count == 0 && string.IsNullOrEmpty(error))
+{
+    <p>No hay libros en el inventario.</p>
+}
+else if (libros.Rows.Count > 0)
+{
+    <table>
+        <caption>Libros activos</caption>
+        <thead>
+            <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Autor</th>
+                <th scope="col">ISBN</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Stock total</th>
+                <th scope="col">Disponibles</th>
+                <th scope="col">Prestados</th>
+                <th scope="col">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (DataRow libro in libros.Rows)
+            {
+                <tr>
+                    <td>@libro["Titulo"]</td>
+                    <td>@libro["Autor"]</td>
+                    <td>@libro["ISBN"]</td>
+                    <td>@libro["Categoria"]</td>
+                    <td>@libro["StockTotal"]</td>
+                    <td>@libro["StockDisponible"]</td>
+                    <td>@(Convert.ToInt32(libro["StockTotal"]) - Convert.ToInt32(libro["StockDisponible"]))</td>
+                    <td>
+                        <a href="@($"/libros/editar/{libro["IdLibro"]}")">Editar / ajustar stock</a>
+                        <button type="button" @onclick="() => Confirmar_eliminacion(libro)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code
+{
+    private DataTable libros = new DataTable();
+    private string error = string.Empty;
+    private string mensaje = string.Empty;
+    private int idEliminar;
+    private string tituloEliminar = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        Cargar_libros();
+    }
+
+    private void Cargar_libros()
+    {
+        error = string.Empty;
+        try
+        {
+            using DataSet ds = reglas.Buscar_libros();
+            libros = ds.Tables[0].Copy();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo cargar el inventario.");
+            error = "No se pudo cargar el inventario. Pulsa Actualizar inventario para reintentar.";
+        }
+    }
+
+    private void Confirmar_eliminacion(DataRow libro)
+    {
+        mensaje = string.Empty;
+        error = string.Empty;
+        idEliminar = Convert.ToInt32(libro["IdLibro"]);
+        tituloEliminar = libro["Titulo"].ToString()!;
+    }
+
+    private void Cancelar_eliminacion()
+    {
+        idEliminar = 0;
+        tituloEliminar = string.Empty;
+    }
+
+    private void Eliminar_libro()
+    {
+        if (idEliminar <= 0)
+            return;
+        error = string.Empty;
+        mensaje = string.Empty;
+        try
+        {
+            bool eliminado = reglas.Cambiar_estado_libro(new CELibros { IdLibro = idEliminar, Activo = false });
+            if (eliminado)
+            {
+                Cancelar_eliminacion();
+                Cargar_libros();
+                mensaje = "Libro eliminado del inventario. Se conservó su historial.";
+            }
+            else
+                error = "No se pudo eliminar el libro.";
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number == 50033 || ex.Number == 50035)
+        {
+            error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo eliminar el libro.");
+            error = "No se pudo eliminar el libro. Inténtalo nuevamente.";
+        }
+    }
+}
