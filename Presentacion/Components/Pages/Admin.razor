@@ -1,0 +1,133 @@
+@page "/admin"
+@using System.Data
+@using CReglas
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Administrador")]
+@inject CRegUsuarios reglasusuarios
+@inject CRegLectores reglaslectores
+@inject ILogger<Admin> logger
+
+<PageTitle>Admin - Biblioteca</PageTitle>
+<h1>Admin</h1>
+
+<h2>Usuarios</h2>
+<p><a href="/usuarios/registro">Nuevo usuario</a></p>
+<button type="button" @onclick="Cargar_usuarios">Actualizar usuarios</button>
+@if (!string.IsNullOrEmpty(errorUsuarios))
+{
+    <p role="alert">@errorUsuarios</p>
+}
+else if (usuarios.Rows.Count == 0)
+{
+    <p>No hay usuarios registrados.</p>
+}
+else
+{
+    <table>
+        <caption>Usuarios registrados</caption>
+        <thead>
+            <tr>
+                <th scope="col">Usuario</th>
+                <th scope="col">Nombre completo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (DataRow usuario in usuarios.Rows)
+            {
+                <tr>
+                    <td>@usuario["NombreUsuario"]</td>
+                    <td>@usuario["NombreCompleto"]</td>
+                    <td>@usuario["Rol"]</td>
+                    <td>@(Convert.ToBoolean(usuario["Activo"]) ? "Activo" : "Inactivo")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Lectores</h2>
+<p><a href="/lectores/registro">Nuevo lector</a></p>
+<button type="button" @onclick="Cargar_lectores">Actualizar lectores</button>
+@if (!string.IsNullOrEmpty(errorLectores))
+{
+    <p role="alert">@errorLectores</p>
+}
+else if (lectores.Rows.Count == 0)
+{
+    <p>No hay lectores registrados.</p>
+}
+else
+{
+    <table>
+        <caption>Lectores registrados</caption>
+        <thead>
+            <tr>
+                <th scope="col">Documento</th>
+                <th scope="col">Nombres</th>
+                <th scope="col">Apellidos</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Teléfono</th>
+                <th scope="col">Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (DataRow lector in lectores.Rows)
+            {
+                <tr>
+                    <td>@lector["Documento"]</td>
+                    <td>@lector["Nombres"]</td>
+                    <td>@lector["Apellidos"]</td>
+                    <td>@lector["Correo"]</td>
+                    <td>@lector["Telefono"]</td>
+                    <td>@lector["Estado"]</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code
+{
+    private DataTable usuarios = new DataTable();
+    private DataTable lectores = new DataTable();
+    private string errorUsuarios = string.Empty;
+    private string errorLectores = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        Cargar_usuarios();
+        Cargar_lectores();
+    }
+
+    private void Cargar_usuarios()
+    {
+        errorUsuarios = string.Empty;
+        try
+        {
+            using DataSet ds = reglasusuarios.Listar_usuarios(true);
+            usuarios = ds.Tables[0].Copy();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudieron cargar los usuarios.");
+            errorUsuarios = "No se pudieron cargar los usuarios. Pulsa Actualizar usuarios para reintentar.";
+        }
+    }
+
+    private void Cargar_lectores()
+    {
+        errorLectores = string.Empty;
+        try
+        {
+            using DataSet ds = reglaslectores.Buscar_lectores();
+            lectores = ds.Tables[0].Copy();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudieron cargar los lectores.");
+            errorLectores = "No se pudieron cargar los lectores. Pulsa Actualizar lectores para reintentar.";
+        }
+    }
+}

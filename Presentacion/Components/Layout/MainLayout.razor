@@ -3,6 +3,16 @@
 
 <nav aria-label="Navegación principal">
     <NavLink href="/inicio">Inicio</NavLink>
+    <AuthorizeView Roles="Administrador">
+        <Authorized>
+            <NavLink href="/admin">Admin</NavLink>
+        </Authorized>
+    </AuthorizeView>
+    <AuthorizeView Roles="Bibliotecario">
+        <Authorized>
+            <NavLink href="/lectores/registro">Nuevo lector</NavLink>
+        </Authorized>
+    </AuthorizeView>
     <AuthorizeView>
         <Authorized>
             <form method="post" action="/auth/logout">

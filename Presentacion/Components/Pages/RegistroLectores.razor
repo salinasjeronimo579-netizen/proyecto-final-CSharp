@@ -1,4 +1,5 @@
 @page "/lectores/registro"
+@using Microsoft.AspNetCore.Components.Authorization
 @using CEntidades
 @using CReglas
 @using System.ComponentModel.DataAnnotations
@@ -47,7 +48,14 @@
     <p role="alert">@error</p>
 }
 
-<p><a href="/inicio">Volver al inicio</a></p>
+<AuthorizeView Roles="Administrador">
+    <Authorized>
+        <p><a href="/admin">Volver a Admin</a></p>
+    </Authorized>
+    <NotAuthorized>
+        <p><a href="/inicio">Volver al inicio</a></p>
+    </NotAuthorized>
+</AuthorizeView>
 
 @code
 {
