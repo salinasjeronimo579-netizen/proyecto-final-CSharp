@@ -21,7 +21,6 @@ builder.Services.AddScoped(sp => new CRegLibros(
     sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
         ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
 
-
 builder.Services.AddScoped(sp => new CRegUsuarios(
     sp.GetRequiredService<IConfiguration>().GetConnectionString("nombreBD")
         ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
@@ -35,11 +34,11 @@ builder.Services.AddScoped(sp => new CRegCategorias(
         ?? throw new InvalidOperationException("Falta la cadena de conexión 'nombreBD' en ConnectionStrings.")));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-.AddCookie(options =>
-{
-    options.LoginPath = "/login"; //si el usuario no esta autenticado lo redirige a esta ruta
-    options.ExpireTimeSpan = TimeSpan.FromHours(2); //tiempo que durara la sesión
-});
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login"; //si el usuario no esta autenticado lo redirige a esta ruta
+        options.ExpireTimeSpan = TimeSpan.FromHours(2); //tiempo que durara la sesión
+    });
 
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
@@ -51,7 +50,6 @@ var app = builder.Build();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
 
 // VALIDACIÓN DEL LOGIN
 app.MapPost("/auth/login", async (
@@ -66,8 +64,8 @@ app.MapPost("/auth/login", async (
     };
 
     if (string.IsNullOrWhiteSpace(usuario) ||
-    usuario.Length > 50 ||
-    string.IsNullOrWhiteSpace(password))
+        usuario.Length > 50 ||
+        string.IsNullOrWhiteSpace(password))
     {
         return Results.Redirect("/login?error=true");
     }
@@ -91,11 +89,11 @@ app.MapPost("/auth/login", async (
     var fila = user.Tables[0].Rows[0];
 
     var claims = new List<Claim>
-{
-    new Claim(ClaimTypes.NameIdentifier, fila["IdUsuario"].ToString() ?? ""),
-    new Claim(ClaimTypes.Name, fila["NombreUsuario"].ToString() ?? ""),
-    new Claim(ClaimTypes.Role, fila["Rol"].ToString() ?? "")
-};
+    {
+        new Claim(ClaimTypes.NameIdentifier, fila["IdUsuario"].ToString() ?? ""),
+        new Claim(ClaimTypes.Name, fila["NombreUsuario"].ToString() ?? ""),
+        new Claim(ClaimTypes.Role, fila["Rol"].ToString() ?? "")
+    };
 
     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
     var principal = new ClaimsPrincipal(identity);
@@ -104,7 +102,6 @@ app.MapPost("/auth/login", async (
 
     return Results.Redirect("/");
 });
-
 
 // VALIDACIÓN PARA REGISTRAR USUARIOS
 app.MapPost("/usuarios/registro", (
@@ -121,7 +118,6 @@ app.MapPost("/usuarios/registro", (
         Rol = rol,
         Activo = true
     };
-
 
     try
     {
@@ -143,11 +139,7 @@ app.MapPost("/usuarios/registro", (
     }
 
 }).RequireAuthorization(policy =>
-policy.RequireRole("Administrador"));
-
-
-
-
+    policy.RequireRole("Administrador"));
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -166,7 +158,3 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
-
-
-
-

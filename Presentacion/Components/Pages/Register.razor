@@ -10,7 +10,6 @@
 @inject ILogger<Register> logger
 @attribute [Authorize(Roles = "Administrador")]
 
-
 <PageTitle>Registrar usuario - Biblioteca</PageTitle>
 <h1>Registrar usuario</h1>
 
@@ -18,31 +17,31 @@
     <fieldset disabled="@guardando">
         <legend>Datos del usuario</legend>
 
-    <AntiforgeryToken />
+        <AntiforgeryToken />
 
-    <p>
-        <label for="nombre-completo">nombre</label>
-        <input type="text" id="nombre-completo" name="nombre" @bind="oentusuario.NombreCompleto" maxlength="150" required>
-    </p>
-    <p>
-        <label for="nombre-usuario">Nombre de usuario</label>
-        <input id="nombre-usuario" name="usuario" @bind="oentusuario.NombreUsuario" type="text" autocomplete="username" maxlength="50" required />
-    </p>
+        <p>
+            <label for="nombre-completo">nombre</label>
+            <input type="text" id="nombre-completo" name="nombre" @bind="oentusuario.NombreCompleto" maxlength="150" required>
+        </p>
+        <p>
+            <label for="nombre-usuario">Nombre de usuario</label>
+            <input id="nombre-usuario" name="usuario" @bind="oentusuario.NombreUsuario" type="text" autocomplete="username" maxlength="50" required />
+        </p>
 
-    <p>
-        <label for="clave">Contraseña</label>
-        <input id="clave" name="password" @bind="contrasena" type="password" autocomplete="new-password" required />
-    </p>
+        <p>
+            <label for="clave">Contraseña</label>
+            <input id="clave" name="password" @bind="contrasena" type="password" autocomplete="new-password" required />
+        </p>
 
-    <p>
-        <label for="rol">Rol</label>
-        <select name="rol" id="rol" @bind="oentusuario.Rol" required>
-            <option value="Bibliotecario">Bibliotecario</option>
-            <option value="Administrador">Administrador</option>
-        </select>
-    </p>
+        <p>
+            <label for="rol">Rol</label>
+            <select name="rol" id="rol" @bind="oentusuario.Rol" required>
+                <option value="Bibliotecario">Bibliotecario</option>
+                <option value="Administrador">Administrador</option>
+            </select>
+        </p>
 
-    <button type="submit" disabled="@guardando">@(guardando ? "Registrando..." : "Registrar usuario")</button>
+        <button type="submit" disabled="@guardando">@(guardando ? "Registrando..." : "Registrar usuario")</button>
     </fieldset>
 </form>
 
@@ -56,7 +55,8 @@
     <p role="alert">@error</p>
 }
 
-@code {
+@code
+{
     private CEUsuarios oentusuario = new() { Rol = "Bibliotecario", Activo = true };
     private string contrasena = string.Empty;
     private string mensaje = string.Empty;

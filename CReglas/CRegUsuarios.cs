@@ -33,7 +33,6 @@ public class CRegUsuarios
         if (oentusuario.Rol != "Administrador" && oentusuario.Rol != "Bibliotecario")
             throw new ValidationException("El rol debe ser Administrador o Bibliotecario.");
 
-
         if (string.IsNullOrEmpty(contrasena))
         {
             throw new Exception("La contraseña es obligatoria.");
@@ -73,8 +72,8 @@ public class CRegUsuarios
 
         if (!activo || !BCrypt.Net.BCrypt.Verify(contrasena, contrasenaGuardada))
         {
-           throw new UnauthorizedAccessException(
-            "Usuario o contraseña incorrectos.");
+            throw new UnauthorizedAccessException(
+             "Usuario o contraseña incorrectos.");
         }
 
         return resultadoConsulta;
