@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Data;
 using CDatos;
 using CEntidades;
@@ -17,13 +18,13 @@ public class CRegCategorias
     public bool Guardar_categoria(CECategorias oentcategoria)
     {
         if (oentcategoria is null)
-            throw new Exception("Debe proporcionar los datos de la entidad.");
+            throw new ValidationException("Debe proporcionar los datos de la entidad.");
         if (string.IsNullOrWhiteSpace(oentcategoria.Nombre))
-            throw new Exception("El campo Nombre es obligatorio.");
+            throw new ValidationException("El campo Nombre es obligatorio.");
         if (oentcategoria.Nombre.Length > 100)
-            throw new Exception("El campo Nombre no puede superar 100 caracteres.");
+            throw new ValidationException("El campo Nombre no puede superar 100 caracteres.");
         if (oentcategoria.Descripcion?.Length > 300)
-            throw new Exception("El campo Descripcion no puede superar 300 caracteres.");
+            throw new ValidationException("El campo Descripcion no puede superar 300 caracteres.");
 
         return odatcategorias.Guardar_categoria(oentcategoria);
     }
@@ -31,15 +32,15 @@ public class CRegCategorias
     public bool Actualizar_categoria(CECategorias oentcategoria)
     {
         if (oentcategoria is null)
-            throw new Exception("Debe proporcionar los datos de la entidad.");
+            throw new ValidationException("Debe proporcionar los datos de la entidad.");
         if (oentcategoria.IdCategoria <= 0)
-            throw new Exception("El identificador IdCategoria debe ser mayor a cero.");
+            throw new ValidationException("El identificador IdCategoria debe ser mayor a cero.");
         if (string.IsNullOrWhiteSpace(oentcategoria.Nombre))
-            throw new Exception("El campo Nombre es obligatorio.");
+            throw new ValidationException("El campo Nombre es obligatorio.");
         if (oentcategoria.Nombre.Length > 100)
-            throw new Exception("El campo Nombre no puede superar 100 caracteres.");
+            throw new ValidationException("El campo Nombre no puede superar 100 caracteres.");
         if (oentcategoria.Descripcion?.Length > 300)
-            throw new Exception("El campo Descripcion no puede superar 300 caracteres.");
+            throw new ValidationException("El campo Descripcion no puede superar 300 caracteres.");
 
         return odatcategorias.Actualizar_categoria(oentcategoria);
     }
@@ -47,9 +48,9 @@ public class CRegCategorias
     public bool Cambiar_estado_categoria(CECategorias oentcategoria)
     {
         if (oentcategoria is null)
-            throw new Exception("Debe proporcionar los datos de la entidad.");
+            throw new ValidationException("Debe proporcionar los datos de la entidad.");
         if (oentcategoria.IdCategoria <= 0)
-            throw new Exception("El identificador IdCategoria debe ser mayor a cero.");
+            throw new ValidationException("El identificador IdCategoria debe ser mayor a cero.");
 
         return odatcategorias.Cambiar_estado_categoria(oentcategoria);
     }

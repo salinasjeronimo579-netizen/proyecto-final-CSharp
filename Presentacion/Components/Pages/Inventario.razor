@@ -12,6 +12,8 @@
 <PageTitle>Inventario - Biblioteca</PageTitle>
 <h1>Inventario</h1>
 <p><a href="/libros/registro">Añadir libro</a></p>
+<p><label><input type="checkbox" @bind="incluirInactivos" @bind:after="Cargar_libros" /> Mostrar también libros retirados</label></p>
+<p><a href="/categorias">Administrar categorías</a></p>
 <button type="button" @onclick="Cargar_libros">Actualizar inventario</button>
 
 @if (!string.IsNullOrEmpty(mensaje))
@@ -36,7 +38,7 @@
 else if (libros.Rows.Count > 0)
 {
     <table>
-        <caption>Libros activos</caption>
+        <caption>Libros del inventario</caption>
         <thead>
             <tr>
                 <th scope="col">Título</th>
@@ -46,6 +48,7 @@ else if (libros.Rows.Count > 0)
                 <th scope="col">Stock total</th>
                 <th scope="col">Disponibles</th>
                 <th scope="col">Prestados</th>
+                <th scope="col">Estado</th>
                 <th scope="col">Acciones</th>
             </tr>
         </thead>
@@ -60,9 +63,17 @@ else if (libros.Rows.Count > 0)
                     <td>@libro["StockTotal"]</td>
                     <td>@libro["StockDisponible"]</td>
                     <td>@(Convert.ToInt32(libro["StockTotal"]) - Convert.ToInt32(libro["StockDisponible"]))</td>
+                    <td>@(Convert.ToBoolean(libro["Activo"]) ? "Activo" : "Retirado")</td>
                     <td>
-                        <a href="@($"/libros/editar/{libro["IdLibro"]}")">Editar / ajustar stock</a>
-                        <button type="button" @onclick="() => Confirmar_eliminacion(libro)">Eliminar</button>
+                        @if (Convert.ToBoolean(libro["Activo"]))
+                        {
+                            <a href="@($"/libros/editar/{libro["IdLibro"]}")">Editar / ajustar stock</a>
+                            <button type="button" @onclick="() => Confirmar_eliminacion(libro)">Eliminar</button>
+                        }
+                        else
+                        {
+                            <button type="button" @onclick='() => Reactivar_libro(Convert.ToInt32(libro["IdLibro"]))'>Reactivar</button>
+                        }
                     </td>
                 </tr>
             }
@@ -72,6 +83,7 @@ else if (libros.Rows.Count > 0)
 
 @code
 {
+    private bool incluirInactivos;
     private DataTable libros = new DataTable();
     private string error = string.Empty;
     private string mensaje = string.Empty;
@@ -88,7 +100,7 @@ else if (libros.Rows.Count > 0)
         error = string.Empty;
         try
         {
-            using DataSet ds = reglas.Buscar_libros();
+            using DataSet ds = reglas.Buscar_libros(null, incluirInactivos);
             libros = ds.Tables[0].Copy();
         }
         catch (Exception ex)
@@ -110,6 +122,23 @@ else if (libros.Rows.Count > 0)
     {
         idEliminar = 0;
         tituloEliminar = string.Empty;
+    }
+
+    private void Reactivar_libro(int id)
+    {
+        error = string.Empty;
+        mensaje = string.Empty;
+        try
+        {
+            reglas.Cambiar_estado_libro(new CELibros { IdLibro = id, Activo = true });
+            Cargar_libros();
+            mensaje = "Libro reactivado correctamente.";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo reactivar el libro.");
+            error = "No se pudo reactivar el libro. Inténtalo nuevamente.";
+        }
     }
 
     private void Eliminar_libro()
