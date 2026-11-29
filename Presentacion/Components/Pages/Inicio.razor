@@ -72,12 +72,34 @@
 </AuthorizeView>
 
 <section id="catalogo" class="catalog">
-    @if (!string.IsNullOrEmpty(mensaje))
-    {
-        <p role="alert">@mensaje</p>
-        <button type="button" @onclick="Cargar_libros">Reintentar</button>
-    }
-    else if (resultado is null || resultado.Rows.Count == 0)
+    <div class="search-filters">
+        <form class="search-form">
+            <div class="form-group">
+                <label for="txtTitulo" class="sr-only">Buscar título</label>
+                <input id="txtTitulo" type="text" class="input-search" @bind="txtTitulo" placeholder="Buscar por título..." aria-label="Buscar título" />
+            </div>
+            <div class="form-group">
+                <label for="ddlCategoria" class="sr-only">Filtrar por categoría</label>
+                <select id="ddlCategoria" class="input-search" @bind="categoriaSel">
+                    <option value="">Todas las categorías</option>
+                    @foreach (var cat in categoriasDisponibles.Distinct())
+                    {
+                        <option value="@cat">@cat</option>
+                    }
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="alertas">
+        @if (!string.IsNullOrEmpty(mensaje))
+        {
+            <p role="alert">@mensaje</p>
+            <button type="button" @onclick="Cargar_libros">Reintentar</button>
+        }
+    </div>
+
+    @if (resultado is null || resultado.Rows.Count == 0)
     {
         <p>No hay libros para mostrar.</p>
         <button type="button" @onclick="Cargar_libros">Volver a cargar</button>
@@ -108,10 +130,34 @@
 {
     private DataTable? resultado;
     private string mensaje = string.Empty;
+    private string txtTitulo = "";
+    private string categoriaSel = "";
+
+    // Categorías disponibles (cargadas al iniciar)
+    private List<string> categoriasDisponibles = new List<string>();
 
     protected override void OnInitialized()
     {
         Cargar_libros();
+        Cargar_categorias();
+    }
+
+    private void Cargar_categorias()
+    {
+        try
+        {
+            using DataSet ds = reglas.Buscar_libros();
+            if (ds.Tables[0].Rows.Count > 0)
+            {
+                categoriasDisponibles = ds.Tables[0].AsEnumerable()
+                    .Select(r => r.Field<string>("Categoria") ?? "Sin categoría")
+                    .Distinct().ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudieron cargar categorías para el filtro.");
+        }
     }
 
     private void Cargar_libros()
@@ -121,12 +167,11 @@
         {
             using DataSet ds = reglas.Buscar_libros();
             resultado = ds.Tables[0].Copy();
-            
+
             // Añadir la columna url_portada si el DataSet la tiene pero el DataTable no
             if (ds.Tables[0].Columns.Contains("url_portada") && !resultado.Columns.Contains("url_portada"))
             {
                 resultado.Columns.Add("url_portada", typeof(string));
-                // Migrar valores desde la primera fila si existe
                 if (resultado.Rows.Count > 0 && ds.Tables[0].Rows.Count > 0)
                 {
                     foreach (DataRow row in resultado.Rows)
@@ -134,6 +179,44 @@
                         string? val = ds.Tables[0].Rows[resultado.Rows.IndexOf(row)]["url_portada"]?.ToString();
                         row["url_portada"] = val ?? "";
                     }
+                }
+            }
+
+            // Aplicar filtro de título
+            if (!string.IsNullOrWhiteSpace(txtTitulo))
+            {
+                var filtered = resultado.Select($"Titulo LIKE '%{txtTitulo}%'");
+                if (filtered.Length > 0)
+                {
+                    var newDT = ds.Tables[0].Clone();
+                    foreach (var row in filtered)
+                    {
+                        newDT.ImportRow(row);
+                    }
+                    resultado = newDT;
+                }
+                else
+                {
+                    resultado = ds.Tables[0].Clone();
+                }
+            }
+
+            // Aplicar filtro de categoría
+            if (!string.IsNullOrWhiteSpace(categoriaSel) && resultado != null)
+            {
+                var filteredCat = resultado.Select($"Categoria = '{categoriaSel}'");
+                if (filteredCat.Length > 0)
+                {
+                    var newDT = ds.Tables[0].Clone();
+                    foreach (var row in filteredCat)
+                    {
+                        newDT.ImportRow(row);
+                    }
+                    resultado = newDT;
+                }
+                else
+                {
+                    resultado = ds.Tables[0].Clone();
                 }
             }
         }
