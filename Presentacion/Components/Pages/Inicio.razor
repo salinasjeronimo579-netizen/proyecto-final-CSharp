@@ -74,18 +74,16 @@
 <section id="catalogo" class="catalog">
     <div class="search-filters">
         <form class="search-form">
-            <div class="input-group" style="gap: 0.5rem;">
-                <div style="flex: 0 0 30%;">
-                    <input id="txtTitulo" type="text" class="input-search" @bind="txtTitulo" placeholder="Buscar por título..." aria-label="Buscar título" />
-                </div>
-                <button type="button" class="btn btn-secondary" style="flex: 0 0 auto; min-width: 80px;" @onclick="AplicarFiltros">Buscar</button>
-                <select id="ddlCategoria" class="input-search" style="flex: 1;" @bind="categoriaSel">
+            <div class="input-group">
+                <input id="txtTitulo" type="text" class="input-search" @bind="txtTitulo" placeholder="Buscar por título..." aria-label="Buscar título" />
+                <select id="ddlCategoria" class="input-search" style="width: 150px;" @bind="categoriaSel">
                     <option value="">Todas las categorías</option>
                     @foreach (var cat in categoriasDisponibles.Distinct())
                     {
                         <option value="@cat">@cat</option>
                     }
                 </select>
+                <button type="button" class="btn btn-secondary" style="margin-left: 0.5rem;" @onclick="AplicarFiltros">Buscar</button>
             </div>
         </form>
     </div>
