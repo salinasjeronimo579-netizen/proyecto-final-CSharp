@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Credenciales locales de desarrollo
 /Presentacion/appsettings.Local.json
+
+# Contraseñas locales de las cuentas de ejemplo
+/seeder/credenciales.local.txt
