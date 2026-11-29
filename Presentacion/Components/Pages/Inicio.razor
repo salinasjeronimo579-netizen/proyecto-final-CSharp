@@ -74,19 +74,16 @@
 <section id="catalogo" class="catalog">
     <div class="search-filters">
         <form class="search-form">
-            <div class="search-row">
-                <div class="form-group" style="flex: 0 0 30%;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="flex: 0 0 30%;">
                     <label for="txtTitulo" class="sr-only">Buscar título</label>
                     <input id="txtTitulo" type="text" class="input-search" @bind="txtTitulo" placeholder="Buscar por título..." aria-label="Buscar título" />
                 </div>
-                <button type="button" class="btn btn-secondary" @onclick="AplicarFiltros" style="flex: 0 0 auto; margin-left: 0.5rem;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4.55-2.29A1.128 1.128 0 0 1 8.5 10l5 5L2.5 21.5a2.122 2.122 0 0 1-3-3L12 7l8.5 5.5z" />
-                    </svg>
+                <button type="submit" class="btn btn-secondary" style="flex: 0 0 auto; min-width: 80px;" @onclick="AplicarFiltros">
+                    <span class="btn-text">Buscar</span>
                 </button>
             </div>
-            <div class="form-group" style="flex: 1 1 0%; margin-left: 1rem;">
+            <div style="flex: 1; margin-left: 1rem;">
                 <label for="ddlCategoria" class="sr-only">Filtrar por categoría</label>
                 <select id="ddlCategoria" class="input-search" style="width: 100%;" @bind="categoriaSel">
                     <option value="">Todas las categorías</option>
