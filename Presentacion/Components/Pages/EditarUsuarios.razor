@@ -10,6 +10,7 @@
 @attribute [Authorize(Roles = "Administrador")]
 @inject CRegUsuarios reglas
 @inject ILogger<EditarUsuarios> logger
+@inject IJSRuntime js
 
 <PageTitle>Editar usuario - Booker</PageTitle>
 <h1>Editar usuario</h1>
@@ -100,7 +101,7 @@
         }
     }
 
-    private void Guardar_datos(ClaimsPrincipal usuarioActual)
+    private async Task Guardar_datos(ClaimsPrincipal usuarioActual)
     {
         if (!cargado)
             return;
@@ -112,27 +113,32 @@
                 throw new ValidationException("No puedes quitarte el rol de administrador ni desactivar tu propia cuenta.");
             reglas.Actualizar_usuario(datos);
             mensaje = "Datos guardados correctamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", mensaje, "success" });
         }
         catch (ValidationException ex)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
         {
             error = "Ya existe un registro con esos datos.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al guardar el registro.");
             error = "No se pudo guardar. Revisa los datos e inténtalo nuevamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
     }
 
-    private void Guardar_estado(ClaimsPrincipal usuarioActual)
+    private async Task Guardar_estado(ClaimsPrincipal usuarioActual)
     {
         if (!cargado)
             return;
@@ -144,27 +150,32 @@
                 throw new ValidationException("No puedes quitarte el rol de administrador ni desactivar tu propia cuenta.");
             reglas.Cambiar_estado_usuario(datos);
             mensaje = "Estado guardados correctamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", mensaje, "success" });
         }
         catch (ValidationException ex)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
         {
             error = "Ya existe un registro con esos datos.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al guardar el registro.");
             error = "No se pudo guardar. Revisa los datos e inténtalo nuevamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
     }
 
-    private void Cambiar_contrasena()
+    private async Task Cambiar_contrasena()
     {
         if (!cargado)
             return;
@@ -178,15 +189,18 @@
             contrasena = string.Empty;
             confirmacion = string.Empty;
             mensaje = "Contraseña actualizada correctamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", mensaje, "success" });
         }
         catch (ValidationException ex)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al cambiar contraseña.");
             error = "No se pudo cambiar la contraseña. Inténtalo nuevamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
     }
 }
