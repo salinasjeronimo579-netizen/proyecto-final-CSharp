@@ -47,6 +47,11 @@
         <input id="autor" type="text" @bind="oentlibro.Autor" maxlength="200" required />
     </p>
     <p>
+        <label for="url_portada">URL de portada</label>
+        <input id="url_portada" type="text" @bind="oentlibro.UrlPortada" placeholder="https://ejemplo.com/portada.jpg" />
+    </p>
+
+    <p>
         <label for="cantidad">Cantidad de ejemplares</label>
         <input id="cantidad" type="number" @bind="oentlibro.StockTotal" min="0" max="2147483647" step="1" required />
     </p>
