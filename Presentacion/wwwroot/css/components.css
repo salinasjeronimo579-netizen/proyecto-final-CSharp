@@ -560,3 +560,73 @@ hr {
 .swal2-container .swal2-timer-progress-bar {
     background: var(--color-secondary);
 }
+
+/* ---- Catálogo Grid ---- */
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.5rem;
+    padding: 1rem;
+}
+
+.book-card {
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.book-card .book-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    background: var(--color-border);
+}
+
+.book-card .book-info {
+    padding: 1rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.book-card .book-title {
+    font-size: var(--text-h2);
+    margin-bottom: 0.5rem;
+    color: var(--color-primary);
+}
+
+.book-card .book-author {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.book-card .book-category {
+    font-size: var(--text-xs);
+    color: var(--color-text-subtle);
+    text-align: center;
+    margin-top: auto;
+}
+
+/* Efecto suave al pasar el mouse */
+.book-card:focus {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+/* Reducir movimiento */
+@media (prefers-reduced-motion: reduce) {
+    .book-card {
+        transition: none;
+    }
+}

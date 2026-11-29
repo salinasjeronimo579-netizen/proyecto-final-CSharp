@@ -84,31 +84,21 @@
     }
     else
     {
-        <div class="table-wrap">
-            <table>
-                <caption>Libros de la biblioteca</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Título</th>
-                        <th scope="col">Autor</th>
-                        <th scope="col">ISBN</th>
-                        <th scope="col">Categoría</th>
-                        <th scope="col">Ejemplares disponibles</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (DataRow libro in resultado.Rows)
-                    {
-                        <tr @key='libro["IdLibro"]'>
-                            <td>@libro["Titulo"]</td>
-                            <td>@libro["Autor"]</td>
-                            <td>@libro["ISBN"]</td>
-                            <td>@libro["Categoria"]</td>
-                            <td>@libro["StockDisponible"]</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="catalog-grid">
+            @foreach (DataRow libro in resultado.Rows)
+            {
+                <article class="book-card">
+                    <img class="book-image"
+                         src="@(libro["url_portada"]?.ToString() ?? "")"
+                         alt="@libro["Titulo"]"
+                         onerror="this.src='/media/placeholder-book.jpg'" />
+                    <div class="book-info">
+                        <h3 class="book-title">@libro["Titulo"]</h3>
+                        <p class="book-author">@libro["Autor"]</p>
+                        <p class="book-category">@libro["Categoria"]</p>
+                    </div>
+                </article>
+            }
         </div>
     }
 </section>
