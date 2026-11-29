@@ -320,7 +320,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_Libros_Buscar
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT l.IdLibro, l.ISBN, l.Titulo, l.Autor,
+    SELECT l.IdLibro, l.ISBN, l.Titulo, l.Autor, l.url_portada,
            l.IdCategoria, c.Nombre AS Categoria,
            l.StockTotal, l.StockDisponible, l.Activo
     FROM dbo.Libros l
@@ -338,7 +338,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_Libros_ObtenerPorId
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT IdLibro, IdCategoria, ISBN, Titulo, Autor, StockTotal, StockDisponible, Activo
+    SELECT IdLibro, IdCategoria, ISBN, Titulo, Autor, url_portada, StockTotal, StockDisponible, Activo
     FROM dbo.Libros
     WHERE IdLibro = @IdLibro;
 END;

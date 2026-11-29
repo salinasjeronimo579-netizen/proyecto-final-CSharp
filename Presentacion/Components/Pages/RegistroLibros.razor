@@ -118,6 +118,7 @@
                 ISBN1 = fila["ISBN"].ToString()!,
                 Titulo = fila["Titulo"].ToString()!,
                 Autor = fila["Autor"].ToString()!,
+                UrlPortada = fila["url_portada"].ToString() ?? string.Empty,
                 StockTotal = Convert.ToInt32(fila["StockTotal"])
             };
             libroCargado = true;
