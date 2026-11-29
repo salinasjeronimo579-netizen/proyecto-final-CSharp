@@ -113,7 +113,7 @@ else if (libros.Rows.Count > 0)
     {
         // Mostrar sweetalert de confirmación
         _ = js.InvokeVoidAsync("swal.fire", new object[] {
-            new { title = "¿Estás seguro?", text = $"¿Eliminar \"{titulo}\" del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.", icon = "warning", showCancelButton = true, confirmButtonColor = "#EF4444", cancelButtonColor = "#6B7280", confirmButtonText = "Sí, eliminar", cancelButtonText = "Cancelar" }
+            new { title = "¿Estás seguro?", text = $"¿Eliminar \"{titulo}\" del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.", icon = "warning", showCancelButton = true, buttonsStyling = false, customClass = new { confirmButton = "btn btn-danger", cancelButton = "btn btn-secondary" }, confirmButtonText = "Sí, eliminar", cancelButtonText = "Cancelar" }
         });
 
         // Proceed with deletion immediately (simple approach)
@@ -157,7 +157,7 @@ else if (libros.Rows.Count > 0)
     {
         // Mostrar sweetalert de confirmación
         _ = js.InvokeVoidAsync("swal.fire", new object[] {
-            new { title = "¿Estás seguro?", text = $"¿Eliminar \"{titulo}\" del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.", icon = "warning", showCancelButton = true, confirmButtonColor = "#EF4444", cancelButtonColor = "#6B7280", confirmButtonText = "Sí, eliminar", cancelButtonText = "Cancelar" }
+            new { title = "¿Estás seguro?", text = $"¿Eliminar \"{titulo}\" del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.", icon = "warning", showCancelButton = true, buttonsStyling = false, customClass = new { confirmButton = "btn btn-danger", cancelButton = "btn btn-secondary" }, confirmButtonText = "Sí, eliminar", cancelButtonText = "Cancelar" }
         });
 
         // Proceed with deletion immediately (simple approach)

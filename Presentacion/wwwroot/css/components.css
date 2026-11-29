@@ -39,28 +39,28 @@ button:disabled,
 
 button[type="submit"],
 .btn.btn-primary {
-    color: #FFFFFF;
-    background: var(--color-primary);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+    color: var(--color-on-action);
+    background: var(--color-secondary);
+    box-shadow: var(--shadow-xs);
 }
 
 button[type="submit"]:hover:not(:disabled),
 .btn.btn-primary:hover:not(:disabled) {
-    background: var(--color-primary-700);
+    background: var(--color-secondary-600);
     box-shadow: var(--shadow-glow);
     transform: translateY(-1px);
 }
 
 button[type="submit"]:active:not(:disabled),
 .btn.btn-primary:active:not(:disabled) {
-    background: var(--color-primary);
+    background: var(--color-secondary);
     box-shadow: var(--shadow-xs);
     transform: translateY(0);
 }
 
 button[type="button"],
 .btn.btn-secondary {
-    color: var(--color-primary);
+    color: var(--color-text);
     background: var(--color-surface);
     border-color: var(--color-border-strong);
 }
@@ -73,27 +73,27 @@ button[type="button"]:hover:not(:disabled),
 }
 
 .btn.btn-accent {
-    color: #FFFFFF;
+    color: var(--color-on-action);
     background: var(--color-tertiary);
-    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+    box-shadow: var(--shadow-sm);
 }
 
 .btn.btn-accent:hover:not(:disabled) {
-    color: #FFFFFF;
-    background: var(--color-secondary);
-    box-shadow: 0 10px 22px rgba(30, 64, 175, 0.35);
+    color: var(--color-on-action);
+    background: var(--color-secondary-600);
+    box-shadow: var(--shadow-glow);
     transform: translateY(-1px);
 }
 
 .btn.btn-ghost {
-    color: #E2E8F0;
-    background: rgba(148, 163, 184, 0.1);
-    border-color: rgba(148, 163, 184, 0.28);
+    color: var(--color-text);
+    background: var(--color-petrol-wash);
+    border-color: var(--color-border-strong);
 }
 
 .btn.btn-ghost:hover:not(:disabled) {
-    color: #FFFFFF;
-    background: rgba(148, 163, 184, 0.18);
+    color: var(--color-text);
+    background: var(--color-surface-hover);
 }
 
 .btn.btn-danger {
@@ -103,7 +103,7 @@ button[type="button"]:hover:not(:disabled),
 }
 
 .btn.btn-danger:hover:not(:disabled) {
-    color: #FFFFFF;
+    color: var(--color-on-action);
     background: var(--color-danger);
     border-color: var(--color-danger);
 }
@@ -208,7 +208,7 @@ select {
     -webkit-appearance: none;
     appearance: none;
     padding-right: 2.25rem;
-    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23C8BEAB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 0.9rem;
@@ -263,6 +263,7 @@ form button + button {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
 }
 
 .table-wrap caption {
@@ -307,7 +308,7 @@ form button + button {
 }
 
 .table-wrap tbody tr:hover {
-    background: #F1F5F9;
+    background: var(--color-surface-hover);
 }
 
 .table-wrap td button,
@@ -324,10 +325,10 @@ form button + button {
     display: inline-flex;
     align-items: center;
     padding: 0.35rem 0.6rem;
-    border: 1px solid #DBEAFE;
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-pill);
     color: var(--color-secondary);
-    background: #EFF6FF;
+    background: var(--color-gold-soft);
     font-size: 0.8125rem;
     font-weight: 600;
     text-decoration: none;
@@ -339,8 +340,8 @@ form button + button {
 
 .table-wrap td a:hover {
     color: var(--color-secondary-700);
-    background: #DBEAFE;
-    border-color: #BFDBFE;
+    background: var(--color-surface-hover);
+    border-color: var(--color-neutral);
 }
 
 /* ---- Messages ---- */
@@ -378,10 +379,10 @@ form button + button {
     align-items: center;
     gap: 0.4rem;
     padding: 0.3rem 0.7rem;
-    border: 1px solid #BFDBFE;
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-pill);
     color: var(--color-secondary);
-    background: #EFF6FF;
+    background: var(--color-gold-soft);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -404,15 +405,15 @@ form button + button {
 }
 
 .hero .badge {
-    color: #E2E8F0;
-    background: rgba(148, 163, 184, 0.14);
-    border-color: rgba(148, 163, 184, 0.28);
+    color: var(--color-text);
+    background: var(--color-petrol-wash);
+    border-color: var(--color-border-strong);
 }
 
 .hero .badge--success {
-    color: #BBF7D0;
-    background: rgba(74, 222, 128, 0.12);
-    border-color: rgba(74, 222, 128, 0.28);
+    color: var(--color-success);
+    background: var(--color-success-bg);
+    border-color: var(--color-success-border);
 }
 
 /* ---- Misc ---- */
@@ -441,4 +442,121 @@ hr {
 
 .text-danger {
     color: var(--color-danger-600);
+}
+
+/* ---- SweetAlert2 ---- */
+
+.swal2-container.swal2-backdrop-show {
+    background: var(--color-backdrop);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+.swal2-container .swal2-popup {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-sans);
+}
+
+.swal2-container .swal2-title {
+    color: var(--color-text);
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+}
+
+.swal2-container .swal2-html-container {
+    color: var(--color-text-muted);
+}
+
+.swal2-container .swal2-close {
+    color: var(--color-text-muted);
+}
+
+.swal2-container .swal2-close:hover {
+    color: var(--color-secondary);
+}
+
+.swal2-container .swal2-actions {
+    gap: 0.5rem;
+}
+
+.swal2-container .swal2-styled.swal2-confirm {
+    background-color: var(--color-secondary);
+    color: var(--color-on-action);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
+}
+
+.swal2-container .swal2-styled.swal2-confirm:hover {
+    background-color: var(--color-secondary-600);
+    box-shadow: var(--shadow-glow);
+}
+
+.swal2-container .swal2-styled.swal2-cancel,
+.swal2-container .swal2-styled.swal2-deny {
+    background-color: var(--color-accent);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+}
+
+.swal2-container .swal2-styled.swal2-cancel:hover,
+.swal2-container .swal2-styled.swal2-deny:hover {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-neutral);
+}
+
+.swal2-container .swal2-styled:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.swal2-container .swal2-icon.swal2-success {
+    border-color: var(--color-success-border);
+    color: var(--color-success);
+}
+
+.swal2-container .swal2-icon.swal2-success [class^="swal2-success-line"] {
+    background-color: var(--color-success);
+}
+
+.swal2-container .swal2-icon.swal2-success .swal2-success-ring {
+    border-color: var(--color-success-border);
+}
+
+.swal2-container .swal2-icon.swal2-success .swal2-success-circular-line-left,
+.swal2-container .swal2-icon.swal2-success .swal2-success-circular-line-right,
+.swal2-container .swal2-icon.swal2-success .swal2-success-fix {
+    background-color: var(--color-surface);
+}
+
+.swal2-container .swal2-icon.swal2-error {
+    border-color: var(--color-danger-border);
+    color: var(--color-danger);
+}
+
+.swal2-container .swal2-icon.swal2-error [class^="swal2-x-mark-line"] {
+    background-color: var(--color-danger);
+}
+
+.swal2-container .swal2-icon.swal2-warning {
+    border-color: var(--color-warning-border);
+    color: var(--color-warning);
+}
+
+.swal2-container .swal2-icon.swal2-info,
+.swal2-container .swal2-icon.swal2-question {
+    border-color: var(--color-border-strong);
+    color: var(--color-secondary);
+}
+
+.swal2-container .swal2-timer-progress-bar {
+    background: var(--color-secondary);
 }

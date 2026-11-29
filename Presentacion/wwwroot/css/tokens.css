@@ -1,41 +1,52 @@
 /* ==========================================================================
    Booker · Design tokens
-   Sistema visual corporativo, limpio y orientado a datos.
+   Paleta oscura inspirada en el video: carbón, petróleo, crema y dorado.
    ========================================================================== */
 
 :root {
-    color-scheme: light;
+    color-scheme: dark;
 
     /* ---- Brand palette ---- */
-    --color-primary: #0F172A;
-    --color-secondary: #1E40AF;
-    --color-tertiary: #3B82F6;
-    --color-neutral: #60A5FA;
-    --color-surface: #FFFFFF;
-    --color-accent: #F8FAFC;
-    --color-slate: #334155;
+    --color-primary: #151918;
+    --color-secondary: #D4B36A;
+    --color-tertiary: #D4B36A;
+    --color-neutral: #E6CA8C;
+    --color-surface: #232B2B;
+    --color-accent: #191F20;
+    --color-slate: #34494C;
 
     /* ---- Derived / semantic colors ---- */
-    --color-primary-700: #16213C;
-    --color-primary-600: #1B2A4A;
-    --color-secondary-600: #1D4ED8;
-    --color-secondary-700: #1E3A8A;
-    --color-text: #0F172A;
-    --color-text-muted: #475569;
-    --color-text-subtle: #64748B;
-    --color-border: #E2E8F0;
-    --color-border-strong: #CBD5E1;
-    --color-focus: rgba(59, 130, 246, 0.45);
-    --color-danger: #DC2626;
-    --color-danger-600: #B91C1C;
-    --color-danger-bg: #FEF2F2;
-    --color-danger-border: #FECACA;
-    --color-success: #047857;
-    --color-success-bg: #ECFDF5;
-    --color-success-border: #A7F3D0;
-    --color-warning: #B45309;
-    --color-warning-bg: #FFFBEB;
-    --color-warning-border: #FDE68A;
+    --color-primary-700: #25383B;
+    --color-primary-600: #30464A;
+    --color-secondary-600: #E6CA8C;
+    --color-secondary-700: #F0D9A6;
+    --color-text: #F3EBD9;
+    --color-text-muted: #C8BEAB;
+    --color-text-subtle: #B5AD9D;
+    --color-border: #45504E;
+    --color-border-strong: #817D70;
+    --color-focus: #E6CA8C;
+    --color-danger: #F0A69C;
+    --color-danger-600: #F4B9B0;
+    --color-danger-bg: #382624;
+    --color-danger-border: #90635C;
+    --color-success: #9DCEB0;
+    --color-success-bg: #20382C;
+    --color-success-border: #577B62;
+    --color-warning: #E9C77C;
+    --color-warning-bg: #382F20;
+    --color-warning-border: #877048;
+
+    /* ---- Shared surfaces and decoration ---- */
+    --color-on-action: #151918;
+    --color-surface-hover: #304043;
+    --color-gold-soft: #383327;
+    --color-header: rgba(21, 25, 24, 0.96);
+    --color-gold-wash: rgba(212, 179, 106, 0.12);
+    --color-petrol-wash: rgba(52, 73, 76, 0.3);
+    --color-backdrop: rgba(21, 25, 24, 0.65);
+    --color-banner-shade: rgba(21, 25, 24, 0.68);
+    --color-banner-bottom: rgba(21, 25, 24, 0.95);
 
     /* ---- Typography ---- */
     --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
@@ -74,10 +85,10 @@
     --radius-pill: 999px;
 
     /* ---- Elevation ---- */
-    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --shadow-sm: 0 2px 12px rgba(15, 23, 42, 0.06);
-    --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.1);
-    --shadow-glow: 0 10px 24px rgba(30, 64, 175, 0.22);
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.15);
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.3);
+    --shadow-glow: 0 10px 24px rgba(0, 0, 0, 0.25);
 
     /* ---- Motion ---- */
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
