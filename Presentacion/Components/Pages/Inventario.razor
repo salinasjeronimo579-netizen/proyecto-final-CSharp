@@ -9,7 +9,7 @@
 @inject CRegLibros reglas
 @inject ILogger<Inventario> logger
 
-<PageTitle>Inventario - Biblioteca</PageTitle>
+<PageTitle>Inventario - Booker</PageTitle>
 <h1>Inventario</h1>
 <p><a href="/libros/registro">Añadir libro</a></p>
 <p><label><input type="checkbox" @bind="incluirInactivos" @bind:after="Cargar_libros" /> Mostrar también libros retirados</label></p>
@@ -37,8 +37,9 @@
 }
 else if (libros.Rows.Count > 0)
 {
-    <table>
-        <caption>Libros del inventario</caption>
+    <div class="table-wrap">
+        <table>
+            <caption>Libros del inventario</caption>
         <thead>
             <tr>
                 <th scope="col">Título</th>
@@ -68,7 +69,7 @@ else if (libros.Rows.Count > 0)
                         @if (Convert.ToBoolean(libro["Activo"]))
                         {
                             <a href="@($"/libros/editar/{libro["IdLibro"]}")">Editar / ajustar stock</a>
-                            <button type="button" @onclick="() => Confirmar_eliminacion(libro)">Eliminar</button>
+                            <button type="button" class="btn btn-danger" @onclick="() => Confirmar_eliminacion(libro)">Eliminar</button>
                         }
                         else
                         {
@@ -78,7 +79,8 @@ else if (libros.Rows.Count > 0)
                 </tr>
             }
         </tbody>
-    </table>
+        </table>
+    </div>
 }
 
 @code

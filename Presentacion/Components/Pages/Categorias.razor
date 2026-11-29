@@ -9,7 +9,7 @@
 @inject CRegCategorias reglas
 @inject ILogger<Categorias> logger
 
-<PageTitle>Categorías - Biblioteca</PageTitle>
+<PageTitle>Categorías - Booker</PageTitle>
 <h1>Categorías</h1>
 <p><a href="/inventario">Volver al inventario</a></p>
 @if (!string.IsNullOrEmpty(mensaje))
@@ -41,8 +41,9 @@
 }
 else
 {
-    <table>
-        <caption>Categorías activas e inactivas</caption>
+    <div class="table-wrap">
+        <table>
+            <caption>Categorías activas e inactivas</caption>
         <thead>
             <tr><th scope="col">Nombre</th>
                 <th scope="col">Descripción</th>
@@ -63,7 +64,8 @@ else
                 </tr>
             }
         </tbody>
-    </table>
+        </table>
+    </div>
 }
 @code
 {
