@@ -1,43 +1,76 @@
 @inherits LayoutComponentBase
 @using Microsoft.AspNetCore.Components.Authorization
 
-<nav aria-label="Navegación principal">
-    <NavLink href="/inicio">Inicio</NavLink>
-    <AuthorizeView Roles="Administrador">
-        <Authorized>
-            <NavLink href="/admin">Admin</NavLink>
-        </Authorized>
-    </AuthorizeView>
-    <AuthorizeView Roles="Administrador,Bibliotecario">
-        <Authorized>
-            <NavLink href="/inventario">Inventario</NavLink>
-            <NavLink href="/prestamos">Préstamos</NavLink>
-        </Authorized>
-    </AuthorizeView>
-    <AuthorizeView Roles="Bibliotecario">
-        <Authorized>
-            <NavLink href="/lectores/registro">Nuevo lector</NavLink>
-        </Authorized>
-    </AuthorizeView>
-    <AuthorizeView>
-        <Authorized>
-            <form method="post" action="/auth/logout">
-                <AntiforgeryToken />
-                <button type="submit">Cerrar sesión</button>
-            </form>
-        </Authorized>
-        <NotAuthorized>
-            <NavLink href="/login">Iniciar sesión</NavLink>
-        </NotAuthorized>
-    </AuthorizeView>
-</nav>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-<main>
+<header class="site-header">
+    <div class="site-header__inner container">
+        <a class="brand" href="/inicio" aria-label="Booker, ir al inicio">
+            <span class="brand__mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                    <path d="M10.5 12.2C13.6 10.9 16.8 11 20 12.5C23.2 11 26.4 10.9 29.5 12.2V27.8C26.4 26.5 23.2 26.6 20 28.1C16.8 26.6 13.6 26.5 10.5 27.8V12.2Z"
+                          stroke="white" stroke-width="2" stroke-linejoin="round" />
+                    <path d="M20 12.5V28.1" stroke="white" stroke-width="2" stroke-linecap="round" />
+                    <path d="M13.8 17.2H17M13.8 20.8H17M23 17.2H26.2M23 20.8H26.2"
+                          stroke="#BFDBFE" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+            </span>
+            <span class="brand__text">
+                <span class="brand__name">Booker</span>
+                <span class="brand__tagline">Gestión bibliotecaria</span>
+            </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navegación principal">
+            <NavLink href="/inicio" class="nav-link">Inicio</NavLink>
+            <AuthorizeView Roles="Administrador">
+                <Authorized>
+                    <NavLink href="/admin" class="nav-link">Admin</NavLink>
+                </Authorized>
+            </AuthorizeView>
+            <AuthorizeView Roles="Administrador,Bibliotecario">
+                <Authorized>
+                    <NavLink href="/inventario" class="nav-link">Inventario</NavLink>
+                    <NavLink href="/prestamos" class="nav-link">Préstamos</NavLink>
+                </Authorized>
+            </AuthorizeView>
+            <AuthorizeView Roles="Bibliotecario">
+                <Authorized>
+                    <NavLink href="/lectores/registro" class="nav-link">Nuevo lector</NavLink>
+                </Authorized>
+            </AuthorizeView>
+        </nav>
+
+        <div class="header-actions">
+            <AuthorizeView>
+                <Authorized>
+                    <span class="user-chip">@context.User.Identity?.Name</span>
+                    <form class="logout-form" method="post" action="/auth/logout">
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn-ghost btn-sm">Cerrar sesión</button>
+                    </form>
+                </Authorized>
+                <NotAuthorized>
+                    <NavLink href="/login" class="btn btn-accent btn-sm">Iniciar sesión</NavLink>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+</header>
+
+<main id="contenido" class="site-main container" tabindex="-1">
     @Body
 </main>
 
+<footer class="site-footer">
+    <div class="container site-footer__inner">
+        <p><strong>Booker</strong> · Gestión bibliotecaria</p>
+        <p>Catálogo, préstamos y lectores en un solo lugar.</p>
+    </div>
+</footer>
+
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    Ocurrió un error inesperado.
+    <a href="." class="reload">Recargar</a>
+    <span class="dismiss" aria-hidden="true">×</span>
 </div>

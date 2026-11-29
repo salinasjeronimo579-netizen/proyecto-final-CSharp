@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Booker · Design tokens
+   Sistema visual corporativo, limpio y orientado a datos.
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* ---- Brand palette ---- */
+    --color-primary: #0F172A;
+    --color-secondary: #1E40AF;
+    --color-tertiary: #3B82F6;
+    --color-neutral: #60A5FA;
+    --color-surface: #FFFFFF;
+    --color-accent: #F8FAFC;
+    --color-slate: #334155;
+
+    /* ---- Derived / semantic colors ---- */
+    --color-primary-700: #16213C;
+    --color-primary-600: #1B2A4A;
+    --color-secondary-600: #1D4ED8;
+    --color-secondary-700: #1E3A8A;
+    --color-text: #0F172A;
+    --color-text-muted: #475569;
+    --color-text-subtle: #64748B;
+    --color-border: #E2E8F0;
+    --color-border-strong: #CBD5E1;
+    --color-focus: rgba(59, 130, 246, 0.45);
+    --color-danger: #DC2626;
+    --color-danger-600: #B91C1C;
+    --color-danger-bg: #FEF2F2;
+    --color-danger-border: #FECACA;
+    --color-success: #047857;
+    --color-success-bg: #ECFDF5;
+    --color-success-border: #A7F3D0;
+    --color-warning: #B45309;
+    --color-warning-bg: #FFFBEB;
+    --color-warning-border: #FDE68A;
+
+    /* ---- Typography ---- */
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+        monospace;
+
+    --text-hero: clamp(2.5rem, 5vw, 4rem);
+    --text-h1: clamp(2rem, 3.2vw, 2.25rem);
+    --text-h2: clamp(1.25rem, 2vw, 1.5rem);
+    --text-h3: 1.125rem;
+    --text-body: 1rem;
+    --text-sm: 0.875rem;
+    --text-xs: 0.75rem;
+
+    --leading-tight: 1.15;
+    --leading-normal: 1.6;
+    --tracking-tight: -0.02em;
+    --tracking-wide: 0.06em;
+
+    /* ---- Spacing (base unit: 8px) ---- */
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2rem;
+    --space-5: 2.5rem;
+    --space-6: 3rem;
+    --space-8: 4rem;
+    --space-10: 5rem;
+    --space-12: 6rem;
+
+    /* ---- Radii ---- */
+    --radius-sm: 12px;
+    --radius-md: 24px;
+    --radius-lg: 36px;
+    --radius-pill: 999px;
+
+    /* ---- Elevation ---- */
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-sm: 0 2px 12px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.1);
+    --shadow-glow: 0 10px 24px rgba(30, 64, 175, 0.22);
+
+    /* ---- Motion ---- */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 160ms;
+    --duration-base: 220ms;
+    --duration-slow: 420ms;
+
+    /* ---- Layout ---- */
+    --container-max: 1280px;
+    --container-pad: clamp(1rem, 3vw, 1.5rem);
+    --header-height: 4.25rem;
+
+    /* ---- z-index contract ---- */
+    --z-base: 0;
+    --z-sticky: 100;
+    --z-overlay: 200;
+    --z-modal: 300;
+    --z-toast: 500;
+}
