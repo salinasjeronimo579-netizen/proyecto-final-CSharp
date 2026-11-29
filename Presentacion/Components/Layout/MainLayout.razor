@@ -6,18 +6,10 @@
 <header class="site-header">
     <div class="site-header__inner container">
         <a class="brand" href="/inicio" aria-label="Booker, ir al inicio">
-            <span class="brand__mark" aria-hidden="true">
-                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
-                    <path d="M10.5 12.2C13.6 10.9 16.8 11 20 12.5C23.2 11 26.4 10.9 29.5 12.2V27.8C26.4 26.5 23.2 26.6 20 28.1C16.8 26.6 13.6 26.5 10.5 27.8V12.2Z"
-                          stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-                    <path d="M20 12.5V28.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                    <path d="M13.8 17.2H17M13.8 20.8H17M23 17.2H26.2M23 20.8H26.2"
-                          stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                </svg>
-            </span>
-            <span class="brand__text">
-                <span class="brand__name">Booker</span>
-                <span class="brand__tagline">Gestión bibliotecaria</span>
+            <span class="brand-logo">
+                <img class="brand-logo__img"
+                     src="/imagenes/Logo%20booker%20horizontal.jpeg"
+                     alt="Booker · Gestión bibliotecaria" />
             </span>
         </a>
 
@@ -25,7 +17,7 @@
             <NavLink href="/inicio" class="nav-link">Inicio</NavLink>
             <AuthorizeView Roles="Administrador">
                 <Authorized>
-                    <NavLink href="/usuarios" class="nav-link">Usuarios</NavLink>
+                    <NavLink href="/admin" class="nav-link">Usuarios</NavLink>
                 </Authorized>
             </AuthorizeView>
             <AuthorizeView Roles="Administrador,Bibliotecario">
@@ -65,7 +57,7 @@
 <footer class="site-footer">
     <div class="container site-footer__inner">
         <p><strong>Booker</strong> · Gestión bibliotecaria</p>
-        <p>Catálogo, préstamos y lectores en un solo lugar.</p>
+        <p>Donde cada libro encuentra a su lector.</p>
     </div>
 </footer>
 
