@@ -10,8 +10,9 @@
 @inject CRegLibros reglas
 @inject CRegCategorias reglascategorias
 @inject ILogger<RegistroLibros> logger
+@inject IJSRuntime js
 
-<PageTitle>@(IdLibro > 0 ? "Editar libro" : "Registrar libro") - Biblioteca</PageTitle>
+<PageTitle>@(IdLibro > 0 ? "Editar libro" : "Registrar libro") - Booker</PageTitle>
 <h1>@(IdLibro > 0 ? "Editar libro" : "Registrar libro")</h1>
 
 @if (categorias.Rows.Count == 0)
@@ -45,6 +46,11 @@
         <label for="autor">Autor</label>
         <input id="autor" type="text" @bind="oentlibro.Autor" maxlength="200" required />
     </p>
+    <p>
+        <label for="url_portada">URL de portada</label>
+        <input id="url_portada" type="text" @bind="oentlibro.UrlPortada" placeholder="https://ejemplo.com/portada.jpg" />
+    </p>
+
     <p>
         <label for="cantidad">Cantidad de ejemplares</label>
         <input id="cantidad" type="number" @bind="oentlibro.StockTotal" min="0" max="2147483647" step="1" required />
@@ -112,6 +118,7 @@
                 ISBN1 = fila["ISBN"].ToString()!,
                 Titulo = fila["Titulo"].ToString()!,
                 Autor = fila["Autor"].ToString()!,
+                UrlPortada = fila["url_portada"].ToString() ?? string.Empty,
                 StockTotal = Convert.ToInt32(fila["StockTotal"])
             };
             libroCargado = true;
@@ -139,13 +146,14 @@
         }
     }
 
-    private void Guardar_libro()
+    private async Task Guardar_libro()
     {
         mensaje = string.Empty;
         error = string.Empty;
         if (!libroCargado)
         {
             error = "Primero debes cargar un libro válido.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
             return;
         }
 
@@ -159,34 +167,43 @@
             if (guardar)
             {
                 if (IdLibro > 0)
+                {
                     mensaje = "Libro actualizado correctamente.";
+                    await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", mensaje, "success" });
+                }
                 else
                 {
                     mensaje = "Libro registrado correctamente.";
                     oentlibro = new CELibros();
+                    await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", mensaje, "success" });
                 }
             }
             else
             {
                 error = "No se pudo guardar el libro. Inténtalo nuevamente.";
+                await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
             }
         }
         catch (ValidationException ex)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number == 50030 || ex.Number == 50031 || ex.Number == 50032 || ex.Number == 50033 || ex.Number == 50034)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
         {
             error = "Ya existe un libro con ese ISBN.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "No se pudo guardar el libro.");
             error = "No se pudo guardar el libro. Inténtalo nuevamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
     }
 }

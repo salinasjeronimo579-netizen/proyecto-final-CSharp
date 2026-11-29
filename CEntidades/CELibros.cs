@@ -10,6 +10,7 @@ public class CELibros
     private int stockTotal;
     private int stockDisponible;
     private bool activo;
+    private string urlPortada = string.Empty;
 
     public int IdLibro { get => idLibro; set => idLibro = value; }
     public int IdCategoria { get => idCategoria; set => idCategoria = value; }
@@ -19,4 +20,5 @@ public class CELibros
     public int StockTotal { get => stockTotal; set => stockTotal = value; }
     public int StockDisponible { get => stockDisponible; set => stockDisponible = value; }
     public bool Activo { get => activo; set => activo = value; }
+    public string UrlPortada { get => urlPortada; set => urlPortada = value; }
 }

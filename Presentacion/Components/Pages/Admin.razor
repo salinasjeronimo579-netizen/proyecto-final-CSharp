@@ -1,4 +1,5 @@
 @page "/admin"
+@page "/usuarios"
 @using System.Data
 @using CReglas
 @using Microsoft.AspNetCore.Authorization
@@ -7,7 +8,7 @@
 @inject CRegLectores reglaslectores
 @inject ILogger<Admin> logger
 
-<PageTitle>Admin - Biblioteca</PageTitle>
+<PageTitle>Admin - Booker</PageTitle>
 <h1>Admin</h1>
 
 <h2>Usuarios</h2>
@@ -23,8 +24,9 @@ else if (usuarios.Rows.Count == 0)
 }
 else
 {
-    <table>
-        <caption>Usuarios registrados</caption>
+    <div class="table-wrap">
+        <table>
+            <caption>Usuarios registrados</caption>
         <thead>
             <tr>
                 <th scope="col">Usuario</th>
@@ -46,7 +48,8 @@ else
                 </tr>
             }
         </tbody>
-    </table>
+        </table>
+    </div>
 }
 
 <h2>Lectores</h2>
@@ -62,8 +65,9 @@ else if (lectores.Rows.Count == 0)
 }
 else
 {
-    <table>
-        <caption>Lectores registrados</caption>
+    <div class="table-wrap">
+        <table>
+            <caption>Lectores registrados</caption>
         <thead>
             <tr>
                 <th scope="col">Documento</th>
@@ -89,7 +93,8 @@ else
                 </tr>
             }
         </tbody>
-    </table>
+        </table>
+    </div>
 }
 
 @code

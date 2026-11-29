@@ -1,42 +1,84 @@
 @page "/login"
 
-<PageTitle>Iniciar sesión - Biblioteca</PageTitle>
+<PageTitle>Iniciar sesión - Booker</PageTitle>
 
-<h1>Iniciar sesión</h1>
+<div class="auth">
+    <div class="auth__panel">
+        <p class="eyebrow">Acceso al sistema</p>
+        <h1>Iniciar sesión</h1>
+        <p class="auth__lead">Ingresa tus credenciales para administrar el catálogo, los lectores y los préstamos.</p>
 
-<form method="post" action="/auth/login">
-    <AntiforgeryToken />
+        <form method="post" action="/auth/login">
+            <AntiforgeryToken />
 
-    <p>
-        <label for="nombre-usuario">Usuario</label>
-        <input id="nombre-usuario"
-               name="usuario"
-               type="text"
-               autocomplete="username"
-               maxlength="50"
-               required />
-    </p>
+            <p>
+                <label for="nombre-usuario">Usuario</label>
+                <input id="nombre-usuario"
+                       name="usuario"
+                       type="text"
+                       autocomplete="username"
+                       maxlength="50"
+                       required />
+            </p>
 
-    <p>
-        <label for="clave">Contraseña</label>
-        <input id="clave"
-               name="password"
-               type="password"
-               autocomplete="current-password"
-               required />
-    </p>
+            <p>
+                <label for="clave">Contraseña</label>
+                <input id="clave"
+                       name="password"
+                       type="password"
+                       autocomplete="current-password"
+                       required />
+            </p>
 
-    <button type="submit">Iniciar sesión</button>
-</form>
+            <button type="submit">Iniciar sesión</button>
+        </form>
 
-@if (!string.IsNullOrEmpty(Error))
-{
-    <p role="alert">@Error</p>
-}
-@if (Cerrada == "true")
-{
-    <p role="status">Sesión cerrada correctamente.</p>
-}
+        @if (!string.IsNullOrEmpty(Error))
+        {
+            <p role="alert">@Error</p>
+        }
+        @if (Cerrada == "true")
+        {
+            <p role="status">Sesión cerrada correctamente.</p>
+        }
+    </div>
+
+    <aside class="auth__aside">
+        <div>
+            <div class="brand-logo brand-logo--aside" aria-hidden="true">
+                <img class="brand-logo__img"
+                     src="/imagenes/Logo%20booker%20horizontal.jpeg"
+                     alt="" />
+            </div>
+            <h2>Tu biblioteca, bajo control.</h2>
+            <p>Gestión de inventario, lectores y préstamos con una vista clara de cada movimiento.</p>
+            <ul class="auth__features">
+                <li>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 12 5 5L20 7" />
+                    </svg>
+                    Catálogo centralizado
+                </li>
+                <li>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 12 5 5L20 7" />
+                    </svg>
+                    Control de préstamos y devoluciones
+                </li>
+                <li>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 12 5 5L20 7" />
+                    </svg>
+                    Lectores y usuarios en un solo lugar
+                </li>
+            </ul>
+        </div>
+        <p>Acceso seguro con sesiones protegidas.</p>
+    </aside>
+</div>
 
 @code
 {

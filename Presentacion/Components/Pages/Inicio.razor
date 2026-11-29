@@ -6,65 +6,160 @@
 @inject CRegLibros reglas
 @inject ILogger<Inicio> logger
 
-<PageTitle>Inicio - Biblioteca</PageTitle>
+<PageTitle>Inicio - Booker</PageTitle>
 
 <AuthorizeView>
     <Authorized>
-        <p>Sesión iniciada: @context.User.Identity?.Name</p>
+        <section class="hero">
+            <div class="hero__content">
+                <p class="eyebrow">Catálogo de la biblioteca</p>
+                <h1>Libros</h1>
+                <p class="hero__lead">Consulta el catálogo y la disponibilidad de cada ejemplar de la biblioteca.</p>
+            </div>
+            <div class="hero__visual" aria-hidden="true">
+                <div class="hero__logo-frame">
+                    <img class="hero__logo"
+                         src="/imagenes/Logo%20booker.jpeg"
+                         alt="" />
+                </div>
+            </div>
+        </section>
     </Authorized>
     <NotAuthorized>
-        <p>No has iniciado sesión.</p>
+        <section class="home-banner" aria-label="Bienvenida a Booker">
+            <video class="home-banner__video"
+                   autoplay
+                   muted
+                   loop
+                   playsinline
+                   preload="metadata"
+                   poster="/media/booker-hero-poster.jpg"
+                   aria-hidden="true"
+                   tabindex="-1">
+                <source src="/media/booker-hero.mp4" type="video/mp4" />
+            </video>
+            <div class="home-banner__overlay" aria-hidden="true"></div>
+            <div class="home-banner__content">
+                <p class="eyebrow home-banner__eyebrow">Bienvenido a Booker</p>
+                <h1 class="home-banner__title">Encuentra tu próxima lectura</h1>
+                <p class="home-banner__lead">Todo un mundo, en un solo lugar.</p>
+                <a class="btn btn-accent home-banner__cta" href="#catalogo">Ver catálogo</a>
+            </div>
+            <a class="home-banner__scroll" href="#catalogo" aria-label="Ir al catálogo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            </a>
+        </section>
     </NotAuthorized>
 </AuthorizeView>
 
-<h1>Libros</h1>
+<section id="catalogo" class="catalog">
+    <div class="catalog-heading">
+        <h2>Explora el catálogo</h2>
+        <span class="catalog-count" role="status">@(resultado?.Rows.Count ?? 0) libros</span>
+    </div>
+    <form class="catalog-filters" @onsubmit="AplicarFiltros" @onsubmit:preventDefault>
+        <div class="catalog-field">
+            <label for="txtTitulo">Título del libro</label>
+            <input id="txtTitulo" type="search" @bind="txtTitulo" placeholder="¿Qué libro estás buscando?" maxlength="200" />
+        </div>
+        <div class="catalog-field">
+            <label for="ddlCategoria">Categoría</label>
+            <select id="ddlCategoria" @bind="categoriaSel">
+                <option value="">Todas las categorías</option>
+                @foreach (var cat in categoriasDisponibles.Distinct())
+                {
+                    <option value="@cat">@cat</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-accent">Buscar</button>
+    </form>
 
-@if (!string.IsNullOrEmpty(mensaje))
-{
-    <p role="alert">@mensaje</p>
-    <button type="button" @onclick="Cargar_libros">Reintentar</button>
-}
-else if (resultado is null || resultado.Rows.Count == 0)
-{
-    <p>No hay libros para mostrar.</p>
-    <button type="button" @onclick="Cargar_libros">Volver a cargar</button>
-}
-else
-{
-    <table>
-        <caption>Libros de la biblioteca</caption>
-        <thead>
-            <tr>
-                <th scope="col">Título</th>
-                <th scope="col">Autor</th>
-                <th scope="col">ISBN</th>
-                <th scope="col">Categoría</th>
-                <th scope="col">Ejemplares disponibles</th>
-            </tr>
-        </thead>
-        <tbody>
+    <div class="alertas">
+        @if (!string.IsNullOrEmpty(mensaje))
+        {
+            <p role="alert">@mensaje</p>
+            <button type="button" @onclick="Cargar_libros">Reintentar</button>
+        }
+    </div>
+
+    @if (resultado is null || resultado.Rows.Count == 0)
+    {
+        <div class="catalog-empty">
+            <h3>No hay libros para mostrar</h3>
+            <p>Prueba con otro título o consulta todas las categorías.</p>
+            <button type="button" @onclick="LimpiarFiltros">Limpiar filtros</button>
+        </div>
+    }
+    else
+    {
+        <div class="catalog-grid">
             @foreach (DataRow libro in resultado.Rows)
             {
-                <tr @key='libro["IdLibro"]'>
-                    <td>@libro["Titulo"]</td>
-                    <td>@libro["Autor"]</td>
-                    <td>@libro["ISBN"]</td>
-                    <td>@libro["Categoria"]</td>
-                    <td>@libro["StockDisponible"]</td>
-                </tr>
+                <article class="book-card">
+                    <div class="book-cover">
+                        <img class="book-image"
+                             src="@(string.IsNullOrWhiteSpace(TryGetColumnValue(libro, "url_portada")) ? "/media/placeholder-book.svg" : TryGetColumnValue(libro, "url_portada"))"
+                             alt="@libro["Titulo"]"
+                             loading="lazy" decoding="async"
+                             onerror="this.onerror=null;this.src='/media/placeholder-book.svg'" />
+                        <div class="availability-badge @(Convert.ToInt32(libro["StockDisponible"]) <= 0 ? "availability-badge--empty" : "")">
+                            @if (Convert.ToInt32(libro["StockDisponible"]) <= 0)
+                            {
+                                <span>Agotado</span>
+                            }
+                            else
+                            {
+                                <span>@libro["StockDisponible"] disponibles</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">@libro["Titulo"]</h3>
+                        <p class="book-author">@libro["Autor"]</p>
+                        <span class="book-category">@libro["Categoria"]</span>
+                    </div>
+                </article>
             }
-        </tbody>
-    </table>
-}
+        </div>
+    }
+</section>
 
 @code
 {
     private DataTable? resultado;
     private string mensaje = string.Empty;
+    private string txtTitulo = "";
+    private string categoriaSel = "";
+
+    // Categorías disponibles (cargadas al iniciar)
+    private List<string> categoriasDisponibles = new List<string>();
 
     protected override void OnInitialized()
     {
         Cargar_libros();
+        Cargar_categorias();
+    }
+
+    private void Cargar_categorias()
+    {
+        try
+        {
+            using DataSet ds = reglas.Buscar_libros();
+            if (ds.Tables[0].Rows.Count > 0)
+            {
+                categoriasDisponibles = ds.Tables[0].AsEnumerable()
+                    .Select(r => r.Field<string>("Categoria") ?? "Sin categoría")
+                    .Distinct().ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudieron cargar categorías para el filtro.");
+        }
     }
 
     private void Cargar_libros()
@@ -74,11 +169,48 @@ else
         {
             using DataSet ds = reglas.Buscar_libros();
             resultado = ds.Tables[0].Copy();
+
+            var filas = ds.Tables[0].AsEnumerable().Where(fila =>
+                (string.IsNullOrWhiteSpace(txtTitulo) ||
+                 (fila.Field<string>("Titulo") ?? "").Contains(txtTitulo.Trim(), StringComparison.OrdinalIgnoreCase)) &&
+                (string.IsNullOrWhiteSpace(categoriaSel) || fila.Field<string>("Categoria") == categoriaSel));
+            resultado = ds.Tables[0].Clone();
+            foreach (var fila in filas)
+                resultado.ImportRow(fila);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "No se pudo cargar la lista de libros.");
             mensaje = "No se pudieron cargar los libros. Inténtalo nuevamente.";
         }
+    }
+
+    /// <summary>
+    /// Obtiene el valor de una columna de forma segura, devolviendo vacío si no existe
+    /// </summary>
+    private string? TryGetColumnValue(DataRow row, string columnName)
+    {
+        try
+        {
+            if (row.Table.Columns.Contains(columnName))
+            {
+                return row[columnName]?.ToString();
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    private void LimpiarFiltros()
+    {
+        txtTitulo = string.Empty;
+        categoriaSel = string.Empty;
+        Cargar_libros();
+    }
+
+    private void AplicarFiltros()
+    {
+        // Forzar recálculo de los libros con filtros actuales
+        Cargar_libros();
     }
 }

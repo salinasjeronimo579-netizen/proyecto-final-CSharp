@@ -13,7 +13,7 @@
 @inject CRegLibros reglaslibros
 @inject ILogger<Prestamos> logger
 
-<PageTitle>Préstamos - Biblioteca</PageTitle>
+<PageTitle>Préstamos - Booker</PageTitle>
 <h1>Préstamos y devoluciones</h1>
 @if (!string.IsNullOrEmpty(mensaje))
 {
@@ -90,8 +90,9 @@
 }
 else
 {
-    <table>
-        <caption>Préstamos de la biblioteca</caption>
+    <div class="table-wrap">
+        <table>
+            <caption>Préstamos de la biblioteca</caption>
         <thead>
             <tr>
                 <th scope="col">Lector</th>
@@ -124,7 +125,8 @@ else
                 </tr>
             }
         </tbody>
-    </table>
+        </table>
+    </div>
 }
 
 @code

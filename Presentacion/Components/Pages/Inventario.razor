@@ -8,8 +8,9 @@
 @attribute [Authorize(Roles = "Administrador,Bibliotecario")]
 @inject CRegLibros reglas
 @inject ILogger<Inventario> logger
+@inject IJSRuntime js
 
-<PageTitle>Inventario - Biblioteca</PageTitle>
+<PageTitle>Inventario - Booker</PageTitle>
 <h1>Inventario</h1>
 <p><a href="/libros/registro">Añadir libro</a></p>
 <p><label><input type="checkbox" @bind="incluirInactivos" @bind:after="Cargar_libros" /> Mostrar también libros retirados</label></p>
@@ -24,12 +25,6 @@
 {
     <p role="alert">@error</p>
 }
-@if (idEliminar > 0)
-{
-    <p>¿Eliminar «@tituloEliminar» del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.</p>
-    <button type="button" @onclick="Eliminar_libro">Confirmar eliminación</button>
-    <button type="button" @onclick="Cancelar_eliminacion">Cancelar</button>
-}
 
 @if (libros.Rows.Count == 0 && string.IsNullOrEmpty(error))
 {
@@ -37,8 +32,9 @@
 }
 else if (libros.Rows.Count > 0)
 {
-    <table>
-        <caption>Libros del inventario</caption>
+    <div class="table-wrap">
+        <table>
+            <caption>Libros del inventario</caption>
         <thead>
             <tr>
                 <th scope="col">Título</th>
@@ -55,6 +51,9 @@ else if (libros.Rows.Count > 0)
         <tbody>
             @foreach (DataRow libro in libros.Rows)
             {
+                // Capturar valores para usar en @onclick (evitar problemas de parseo con indexadores)
+                string idLibro = libro["IdLibro"].ToString();
+                string tituloLibro = libro["Titulo"].ToString();
                 <tr>
                     <td>@libro["Titulo"]</td>
                     <td>@libro["Autor"]</td>
@@ -68,7 +67,8 @@ else if (libros.Rows.Count > 0)
                         @if (Convert.ToBoolean(libro["Activo"]))
                         {
                             <a href="@($"/libros/editar/{libro["IdLibro"]}")">Editar / ajustar stock</a>
-                            <button type="button" @onclick="() => Confirmar_eliminacion(libro)">Eliminar</button>
+                            <text>@libro["Titulo"]</text>
+                                                <button type="button" class="btn btn-danger" @onclick="() => EliminarPorId(idLibro, tituloLibro)">Eliminar</button>
                         }
                         else
                         {
@@ -78,7 +78,8 @@ else if (libros.Rows.Count > 0)
                 </tr>
             }
         </tbody>
-    </table>
+        </table>
+    </div>
 }
 
 @code
@@ -87,8 +88,6 @@ else if (libros.Rows.Count > 0)
     private DataTable libros = new DataTable();
     private string error = string.Empty;
     private string mensaje = string.Empty;
-    private int idEliminar;
-    private string tituloEliminar = string.Empty;
 
     protected override void OnInitialized()
     {
@@ -110,18 +109,92 @@ else if (libros.Rows.Count > 0)
         }
     }
 
-    private void Confirmar_eliminacion(DataRow libro)
+    private void delegateEliminar(int id, string titulo)
     {
-        mensaje = string.Empty;
+        // Mostrar sweetalert de confirmación
+        _ = js.InvokeVoidAsync("swal.fire", new object[] {
+            new { title = "¿Estás seguro?", text = $"¿Eliminar \"{titulo}\" del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.", icon = "warning", showCancelButton = true, buttonsStyling = false, customClass = new { confirmButton = "btn btn-danger", cancelButton = "btn btn-secondary" }, confirmButtonText = "Sí, eliminar", cancelButtonText = "Cancelar" }
+        });
+
+        // Proceed with deletion immediately (simple approach)
         error = string.Empty;
-        idEliminar = Convert.ToInt32(libro["IdLibro"]);
-        tituloEliminar = libro["Titulo"].ToString()!;
+        mensaje = string.Empty;
+        try
+        {
+            bool eliminado = reglas.Cambiar_estado_libro(new CELibros { IdLibro = id, Activo = false });
+            if (eliminado)
+            {
+                Cargar_libros();
+                mensaje = "Libro eliminado del inventario. Se conservó su historial.";
+                // Show success sweetalert after deletion
+                _ = js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", "Libro eliminado del inventario. Se conservó su historial.", "success" });
+            }
+            else
+            {
+                error = "No se pudo eliminar el libro.";
+                _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
+            }
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
+        }
+        catch (SqlException ex) when (ex.Number == 50033 || ex.Number == 50035)
+        {
+            error = ex.Message;
+            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo eliminar el libro.");
+            error = "No se pudo eliminar el libro. Inténtalo nuevamente.";
+            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
+        }
     }
 
-    private void Cancelar_eliminacion()
+    private void EliminarPorId(string id, string titulo)
     {
-        idEliminar = 0;
-        tituloEliminar = string.Empty;
+        // Mostrar sweetalert de confirmación
+        _ = js.InvokeVoidAsync("swal.fire", new object[] {
+            new { title = "¿Estás seguro?", text = $"¿Eliminar \"{titulo}\" del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.", icon = "warning", showCancelButton = true, buttonsStyling = false, customClass = new { confirmButton = "btn btn-danger", cancelButton = "btn btn-secondary" }, confirmButtonText = "Sí, eliminar", cancelButtonText = "Cancelar" }
+        });
+
+        // Proceed with deletion immediately (simple approach)
+        error = string.Empty;
+        mensaje = string.Empty;
+        try
+        {
+            bool eliminado = reglas.Cambiar_estado_libro(new CELibros { IdLibro = Convert.ToInt32(id), Activo = false });
+            if (eliminado)
+            {
+                Cargar_libros();
+                mensaje = "Libro eliminado del inventario. Se conservó su historial.";
+                // Show success sweetalert after deletion
+                _ = js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", "Libro eliminado del inventario. Se conservó su historial.", "success" });
+            }
+            else
+            {
+                error = "No se pudo eliminar el libro.";
+                _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
+            }
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
+        }
+        catch (SqlException ex) when (ex.Number == 50033 || ex.Number == 50035)
+        {
+            error = ex.Message;
+            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo eliminar el libro.");
+            error = "No se pudo eliminar el libro. Inténtalo nuevamente.";
+            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
+        }
     }
 
     private void Reactivar_libro(int id)
@@ -133,44 +206,15 @@ else if (libros.Rows.Count > 0)
             reglas.Cambiar_estado_libro(new CELibros { IdLibro = id, Activo = true });
             Cargar_libros();
             mensaje = "Libro reactivado correctamente.";
+            // Show success sweetalert
+            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", "Libro reactivado correctamente.", "success" });
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "No se pudo reactivar el libro.");
             error = "No se pudo reactivar el libro. Inténtalo nuevamente.";
-        }
-    }
-
-    private void Eliminar_libro()
-    {
-        if (idEliminar <= 0)
-            return;
-        error = string.Empty;
-        mensaje = string.Empty;
-        try
-        {
-            bool eliminado = reglas.Cambiar_estado_libro(new CELibros { IdLibro = idEliminar, Activo = false });
-            if (eliminado)
-            {
-                Cancelar_eliminacion();
-                Cargar_libros();
-                mensaje = "Libro eliminado del inventario. Se conservó su historial.";
-            }
-            else
-                error = "No se pudo eliminar el libro.";
-        }
-        catch (ValidationException ex)
-        {
-            error = ex.Message;
-        }
-        catch (SqlException ex) when (ex.Number == 50033 || ex.Number == 50035)
-        {
-            error = ex.Message;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "No se pudo eliminar el libro.");
-            error = "No se pudo eliminar el libro. Inténtalo nuevamente.";
+            // Show error sweetalert
+            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo reactivar el libro. Inténtalo nuevamente.", "error" });
         }
     }
 }

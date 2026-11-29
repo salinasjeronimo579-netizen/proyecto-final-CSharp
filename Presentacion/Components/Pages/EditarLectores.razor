@@ -10,8 +10,9 @@
 @attribute [Authorize(Roles = "Administrador")]
 @inject CRegLectores reglas
 @inject ILogger<EditarLectores> logger
+@inject IJSRuntime js
 
-<PageTitle>Editar lector - Biblioteca</PageTitle>
+<PageTitle>Editar lector - Booker</PageTitle>
 <h1>Editar lector</h1>
 <p><a href="/admin">Volver a Admin</a></p>
 @if (!string.IsNullOrEmpty(mensaje))
@@ -104,7 +105,7 @@
         }
     }
 
-    private void Guardar_datos()
+    private async Task Guardar_datos()
     {
         if (!cargado)
             return;
@@ -114,27 +115,32 @@
         {
             reglas.Actualizar_lector(datos);
             mensaje = "Datos guardados correctamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", mensaje, "success" });
         }
         catch (ValidationException ex)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
         {
             error = "Ya existe un registro con esos datos.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al guardar el registro.");
             error = "No se pudo guardar. Revisa los datos e inténtalo nuevamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
     }
 
-    private void Guardar_estado()
+    private async Task Guardar_estado()
     {
         if (!cargado)
             return;
@@ -144,23 +150,28 @@
         {
             reglas.Cambiar_estado_lector(datos);
             mensaje = "Estado guardados correctamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", mensaje, "success" });
         }
         catch (ValidationException ex)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
         {
             error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
         {
             error = "Ya existe un registro con esos datos.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error al guardar el registro.");
             error = "No se pudo guardar. Revisa los datos e inténtalo nuevamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
         }
     }
 }

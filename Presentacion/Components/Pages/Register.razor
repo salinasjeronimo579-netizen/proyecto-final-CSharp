@@ -10,7 +10,7 @@
 @inject ILogger<Register> logger
 @attribute [Authorize(Roles = "Administrador")]
 
-<PageTitle>Registrar usuario - Biblioteca</PageTitle>
+<PageTitle>Registrar usuario - Booker</PageTitle>
 <h1>Registrar usuario</h1>
 
 <form method="post" action="/usuarios/registro" @onsubmit="Guardar_usuario" @onsubmit:preventDefault>

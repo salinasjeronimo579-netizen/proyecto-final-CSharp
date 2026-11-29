@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Booker · Design tokens
+   Paleta oscura inspirada en el video: carbón, petróleo, crema y dorado.
+   ========================================================================== */
+
+:root {
+    color-scheme: dark;
+
+    /* ---- Brand palette ---- */
+    --color-primary: #151918;
+    --color-secondary: #D4B36A;
+    --color-tertiary: #D4B36A;
+    --color-neutral: #E6CA8C;
+    --color-surface: #232B2B;
+    --color-accent: #191F20;
+    --color-slate: #34494C;
+
+    /* ---- Derived / semantic colors ---- */
+    --color-primary-700: #25383B;
+    --color-primary-600: #30464A;
+    --color-secondary-600: #E6CA8C;
+    --color-secondary-700: #F0D9A6;
+    --color-text: #F3EBD9;
+    --color-text-muted: #C8BEAB;
+    --color-text-subtle: #B5AD9D;
+    --color-border: #45504E;
+    --color-border-strong: #817D70;
+    --color-focus: #E6CA8C;
+    --color-danger: #F0A69C;
+    --color-danger-600: #F4B9B0;
+    --color-danger-bg: #382624;
+    --color-danger-border: #90635C;
+    --color-success: #9DCEB0;
+    --color-success-bg: #20382C;
+    --color-success-border: #577B62;
+    --color-warning: #E9C77C;
+    --color-warning-bg: #382F20;
+    --color-warning-border: #877048;
+
+    /* ---- Shared surfaces and decoration ---- */
+    --color-on-action: #151918;
+    --color-surface-hover: #304043;
+    --color-gold-soft: #383327;
+    --color-header: rgba(21, 25, 24, 0.96);
+    --color-gold-wash: rgba(212, 179, 106, 0.12);
+    --color-petrol-wash: rgba(52, 73, 76, 0.3);
+    --color-backdrop: rgba(21, 25, 24, 0.65);
+    --color-banner-shade: rgba(21, 25, 24, 0.68);
+    --color-banner-bottom: rgba(21, 25, 24, 0.95);
+
+    /* ---- Typography ---- */
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+        monospace;
+
+    --text-hero: clamp(2.5rem, 5vw, 4rem);
+    --text-h1: clamp(2rem, 3.2vw, 2.25rem);
+    --text-h2: clamp(1.25rem, 2vw, 1.5rem);
+    --text-h3: 1.125rem;
+    --text-body: 1rem;
+    --text-sm: 0.875rem;
+    --text-xs: 0.75rem;
+
+    --leading-tight: 1.15;
+    --leading-normal: 1.6;
+    --tracking-tight: -0.02em;
+    --tracking-wide: 0.06em;
+
+    /* ---- Spacing (base unit: 8px) ---- */
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2rem;
+    --space-5: 2.5rem;
+    --space-6: 3rem;
+    --space-8: 4rem;
+    --space-10: 5rem;
+    --space-12: 6rem;
+
+    /* ---- Radii ---- */
+    --radius-sm: 12px;
+    --radius-md: 24px;
+    --radius-lg: 36px;
+    --radius-pill: 999px;
+
+    /* ---- Elevation ---- */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.15);
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.3);
+    --shadow-glow: 0 10px 24px rgba(0, 0, 0, 0.25);
+
+    /* ---- Motion ---- */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 160ms;
+    --duration-base: 220ms;
+    --duration-slow: 420ms;
+
+    /* ---- Layout ---- */
+    --container-max: 1280px;
+    --container-pad: clamp(1rem, 3vw, 1.5rem);
+    --header-height: 4.25rem;
+
+    /* ---- z-index contract ---- */
+    --z-base: 0;
+    --z-sticky: 100;
+    --z-overlay: 200;
+    --z-modal: 300;
+    --z-toast: 500;
+}
