@@ -3,3 +3,5 @@ bin/
 obj/
 *.suo
 *.user
+Presentacion/appsettings.Local.json
+seeder/credenciales.local.txt
