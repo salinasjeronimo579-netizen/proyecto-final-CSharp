@@ -115,7 +115,18 @@
                     <div class="book-info">
                         <h3 class="book-title">@libro["Titulo"]</h3>
                         <p class="book-author">@libro["Autor"]</p>
-                        <p class="book-category">@libro["Categoria"]</p>
+                        <span class="book-category">@libro["Categoria"]</span>
+                    </div>
+                    <!-- Etiqueta de disponibilidad sobre la portada -->
+                    <div class="availability-badge">
+                        @if (Convert.ToInt32(libro["StockDisponible"]) <= 0)
+                        {
+                            <span>Agotado</span>
+                        }
+                        else
+                        {
+                            <span>@libro["StockDisponible"] disp.</span>
+                        }
                     </div>
                 </article>
             }

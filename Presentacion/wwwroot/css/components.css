@@ -638,3 +638,34 @@ hr {
 .search-form .input-group { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .search-form .input-search { flex: 1; min-width: 0; }
 .search-form .btn-secondary { margin-left: auto; }
+
+.chip {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--color-secondary);
+    color: var(--color-on-action);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    margin-right: 0.5rem;
+    white-space: nowrap;
+}
+
+.availability-badge {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    background: rgba(0,0,0,0.6);
+    padding: 0.15rem 0.35rem;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+}
+
+.book-title {
+    font-size: var(--text-sm);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
