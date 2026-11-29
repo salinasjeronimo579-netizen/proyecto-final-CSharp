@@ -45,6 +45,7 @@ CREATE TABLE dbo.Libros (
     StockTotal      INT NOT NULL CONSTRAINT DF_Libros_StockTotal DEFAULT 0,
     StockDisponible INT NOT NULL CONSTRAINT DF_Libros_StockDisponible DEFAULT 0,
     Activo          BIT NOT NULL CONSTRAINT DF_Libros_Activo DEFAULT 1,
+    url_portada     NVARCHAR(500) NULL,
     CONSTRAINT PK_Libros PRIMARY KEY (IdLibro),
     CONSTRAINT UQ_Libros_ISBN UNIQUE (ISBN),
     CONSTRAINT FK_Libros_Categorias FOREIGN KEY (IdCategoria)

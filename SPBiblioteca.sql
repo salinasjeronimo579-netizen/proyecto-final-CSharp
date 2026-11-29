@@ -233,6 +233,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_Libros_Insertar
     @Titulo      NVARCHAR(200),
     @Autor       NVARCHAR(200),
     @StockTotal  INT,
+    @url_portada NVARCHAR(500) = NULL,
     @IdLibro     INT OUTPUT
 AS
 BEGIN
@@ -244,8 +245,8 @@ BEGIN
     IF EXISTS (SELECT 1 FROM dbo.Libros WHERE ISBN = @ISBN)
         THROW 50032, 'Ya existe un libro con ese ISBN.', 1;
 
-    INSERT INTO dbo.Libros (IdCategoria, ISBN, Titulo, Autor, StockTotal, StockDisponible)
-    VALUES (@IdCategoria, @ISBN, @Titulo, @Autor, @StockTotal, @StockTotal);
+    INSERT INTO dbo.Libros (IdCategoria, ISBN, Titulo, Autor, StockTotal, StockDisponible, url_portada)
+    VALUES (@IdCategoria, @ISBN, @Titulo, @Autor, @StockTotal, @StockTotal, @url_portada);
 
     SET @IdLibro = SCOPE_IDENTITY();
 END;
@@ -256,7 +257,8 @@ CREATE OR ALTER PROCEDURE dbo.sp_Libros_Actualizar
     @ISBN        VARCHAR(13),
     @Titulo      NVARCHAR(200),
     @Autor       NVARCHAR(200),
-    @StockTotal  INT
+    @StockTotal  INT,
+    @url_portada NVARCHAR(500) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -286,7 +288,8 @@ BEGIN
         UPDATE dbo.Libros
         SET IdCategoria = @IdCategoria, ISBN = @ISBN, Titulo = @Titulo, Autor = @Autor,
             StockTotal = @StockTotal,
-            StockDisponible = @StockTotal - @Prestados
+            StockDisponible = @StockTotal - @Prestados,
+            url_portada = ISNULL(@url_portada, url_portada)
         WHERE IdLibro = @IdLibro;
 
         COMMIT TRANSACTION;
