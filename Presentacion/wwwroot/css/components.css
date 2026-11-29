@@ -630,3 +630,7 @@ hr {
         transition: none;
     }
 }
+
+.input-group { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.input-group .input-search { flex: 1; }
+.input-group .btn-secondary { flex: 0 0 auto; min-width: 80px; }
