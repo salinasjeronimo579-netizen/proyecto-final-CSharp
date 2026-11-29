@@ -88,8 +88,9 @@
             @foreach (DataRow libro in resultado.Rows)
             {
                 <article class="book-card">
+                    <!-- Usar url_portada si existe, sino mostrar portada por defecto -->
                     <img class="book-image"
-                         src="@(libro["url_portada"]?.ToString() ?? "")"
+                         src="@(TryGetColumnValue(libro, "url_portada")?.ToString() ?? "")"
                          alt="@libro["Titulo"]"
                          onerror="this.src='/media/placeholder-book.jpg'" />
                     <div class="book-info">
@@ -120,11 +121,42 @@
         {
             using DataSet ds = reglas.Buscar_libros();
             resultado = ds.Tables[0].Copy();
+            
+            // Añadir la columna url_portada si el DataSet la tiene pero el DataTable no
+            if (ds.Tables[0].Columns.Contains("url_portada") && !resultado.Columns.Contains("url_portada"))
+            {
+                resultado.Columns.Add("url_portada", typeof(string));
+                // Migrar valores desde la primera fila si existe
+                if (resultado.Rows.Count > 0 && ds.Tables[0].Rows.Count > 0)
+                {
+                    foreach (DataRow row in resultado.Rows)
+                    {
+                        string? val = ds.Tables[0].Rows[resultado.Rows.IndexOf(row)]["url_portada"]?.ToString();
+                        row["url_portada"] = val ?? "";
+                    }
+                }
+            }
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "No se pudo cargar la lista de libros.");
             mensaje = "No se pudieron cargar los libros. Inténtalo nuevamente.";
         }
+    }
+
+    /// <summary>
+    /// Obtiene el valor de una columna de forma segura, devolviendo vacío si no existe
+    /// </summary>
+    private string? TryGetColumnValue(DataRow row, string columnName)
+    {
+        try
+        {
+            if (row.Table.Columns.Contains(columnName))
+            {
+                return row[columnName]?.ToString();
+            }
+        }
+        catch { }
+        return null;
     }
 }
