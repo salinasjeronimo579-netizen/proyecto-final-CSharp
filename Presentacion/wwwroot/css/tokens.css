@@ -50,6 +50,7 @@
     /* ---- Decoración (archivos en wwwroot/media) ---- */
     --image-ramas: url("/media/ramas-esquina.svg");
     --image-grano: url("/media/grano-papel.svg");
+    --image-marco: url("/media/marco-esquina.svg");
 
     /* ---- Typography ---- */
     --font-display: "Cormorant Garamond", "Iowan Old Style", Garamond, Georgia, serif;

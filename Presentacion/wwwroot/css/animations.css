@@ -15,6 +15,17 @@
     }
 }
 
+/* Marco dorado de la portada: aparece desde la esquina */
+@keyframes booker-trazar {
+    from {
+        clip-path: circle(0% at 0 0);
+    }
+
+    to {
+        clip-path: circle(150% at 0 0);
+    }
+}
+
 @keyframes booker-fade-in {
     from {
         opacity: 0;
@@ -100,7 +111,8 @@
 @media (prefers-reduced-motion: reduce) {
     .site-main > *,
     .table-wrap tbody tr,
-    .loan-card__flame {
+    .loan-card__flame,
+    .home-banner__corner {
         animation: none;
     }
 }

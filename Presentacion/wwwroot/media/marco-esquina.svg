@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Esquina superior izquierda del marco dorado de la portada.
+         Las otras tres esquinas se obtienen volteando esta en CSS (layout.css). -->
+    <style>
+        .rama {
+            stroke: #D9AE62;
+        }
+
+        .rama--fina {
+            stroke: #B8955A;
+            opacity: 0.55;
+        }
+
+        .hoja {
+            fill: #D9AE62;
+            opacity: 0.9;
+        }
+    </style>
+
+    <!-- Rama del borde superior, termina en espiral -->
+    <path class="rama" stroke-width="1.6"
+          d="M14 60 C14 30 30 14 60 14 C110 14 150 10 190 16 C215 20 232 30 236 44 C239 56 228 64 219 59 C211 55 214 45 222 47" />
+
+    <!-- Rama del borde lateral, termina en espiral -->
+    <path class="rama" stroke-width="1.6"
+          d="M60 14 C30 14 14 30 14 60 C14 110 10 150 16 190 C20 215 30 232 44 236 C56 239 64 228 59 219 C55 211 45 214 47 222" />
+
+    <!-- Filete interior más fino -->
+    <path class="rama rama--fina" stroke-width="1"
+          d="M26 110 L26 66 C26 42 42 26 66 26 L110 26" />
+
+    <!-- Zarcillo que se enrosca hacia adentro desde la esquina -->
+    <path class="rama" stroke-width="1.2"
+          d="M30 30 C45 45 70 50 78 66 C84 80 70 88 62 80 C56 74 62 66 68 70" />
+
+    <!-- Brotes pequeños sobre las ramas -->
+    <path class="rama" stroke-width="1"
+          d="M120 14 C125 24 135 28 142 24 C147 20 143 13 138 16" />
+    <path class="rama" stroke-width="1"
+          d="M14 120 C24 125 28 135 24 142 C20 147 13 143 16 138" />
+
+    <!-- Hojas -->
+    <g class="hoja">
+        <path transform="translate(96 15) rotate(24)" d="M0 0 C6 -7 15 -8 21 -5 C15 1 7 2 0 0 Z" />
+        <path transform="translate(168 15) rotate(14)" d="M0 0 C5 -6 13 -7 18 -4 C13 1 6 2 0 0 Z" />
+        <path transform="translate(15 96) rotate(66) scale(1 -1)" d="M0 0 C6 -7 15 -8 21 -5 C15 1 7 2 0 0 Z" />
+        <path transform="translate(15 168) rotate(76) scale(1 -1)" d="M0 0 C5 -6 13 -7 18 -4 C13 1 6 2 0 0 Z" />
+        <path transform="translate(70 60) rotate(40)" d="M0 0 C5 -6 12 -7 17 -4 C12 1 5 2 0 0 Z" />
+    </g>
+</svg>

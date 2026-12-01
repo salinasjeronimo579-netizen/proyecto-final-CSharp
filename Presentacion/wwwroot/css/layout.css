@@ -347,6 +347,47 @@ body:has(.home-banner) .site-footer {
         linear-gradient(180deg, var(--color-banner-shade) 0%, var(--color-banner-shade) 50%, var(--color-banner-bottom) 100%);
 }
 
+/* Marco de ramas doradas en las cuatro esquinas: un solo SVG volteado */
+.home-banner__frame {
+    position: absolute;
+    inset: clamp(0.75rem, 2.5vw, 2rem);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.home-banner__corner {
+    position: absolute;
+    width: clamp(7rem, 17vw, 15rem);
+    aspect-ratio: 1;
+    background: var(--image-marco) no-repeat center / contain;
+    filter: drop-shadow(0 0 6px var(--color-candle-wash));
+    /* Se revela desde el rincón hacia afuera, como tinta que avanza */
+    animation: booker-trazar 2.4s var(--ease-out) 0.4s both;
+}
+
+.home-banner__corner--top-left {
+    top: 0;
+    left: 0;
+}
+
+.home-banner__corner--top-right {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+}
+
+.home-banner__corner--bottom-left {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+}
+
+.home-banner__corner--bottom-right {
+    right: 0;
+    bottom: 0;
+    transform: scale(-1, -1);
+}
+
 .home-banner__content {
     position: relative;
     z-index: 1;
