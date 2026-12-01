@@ -11,11 +11,18 @@
 @inject IJSRuntime js
 
 <PageTitle>Inventario - Booker</PageTitle>
-<h1>Inventario</h1>
-<p><a href="/libros/registro">Añadir libro</a></p>
-<p><label><input type="checkbox" @bind="incluirInactivos" @bind:after="Cargar_libros" /> Mostrar también libros retirados</label></p>
-<p><a href="/categorias">Administrar categorías</a></p>
-<button type="button" @onclick="Cargar_libros">Actualizar inventario</button>
+<header class="page-header">
+    <h1>Inventario</h1>
+    <div class="page-header__actions">
+        <a class="btn btn-accent" href="/libros/registro">Añadir libro</a>
+        <a href="/categorias">Administrar categorías</a>
+        <label class="page-header__toggle">
+            <input type="checkbox" @bind="incluirInactivos" @bind:after="Cargar_libros" />
+            Mostrar también libros retirados
+        </label>
+        <button type="button" class="btn btn-ghost" @onclick="Cargar_libros">Actualizar inventario</button>
+    </div>
+</header>
 
 @if (!string.IsNullOrEmpty(mensaje))
 {
@@ -28,58 +35,90 @@
 
 @if (libros.Rows.Count == 0 && string.IsNullOrEmpty(error))
 {
-    <p>No hay libros en el inventario.</p>
+    <div class="empty-state">
+        <h2>No hay libros en el inventario</h2>
+        <p>Usa «Añadir libro» para registrar el primer ejemplar.</p>
+    </div>
 }
 else if (libros.Rows.Count > 0)
 {
-    <div class="table-wrap">
-        <table>
-            <caption>Libros del inventario</caption>
-        <thead>
-            <tr>
-                <th scope="col">Título</th>
-                <th scope="col">Autor</th>
-                <th scope="col">ISBN</th>
-                <th scope="col">Categoría</th>
-                <th scope="col">Stock total</th>
-                <th scope="col">Disponibles</th>
-                <th scope="col">Prestados</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (DataRow libro in libros.Rows)
-            {
-                // Capturar valores para usar en @onclick (evitar problemas de parseo con indexadores)
-                string idLibro = libro["IdLibro"].ToString();
-                string tituloLibro = libro["Titulo"].ToString();
-                <tr>
-                    <td>@libro["Titulo"]</td>
-                    <td>@libro["Autor"]</td>
-                    <td>@libro["ISBN"]</td>
-                    <td>@libro["Categoria"]</td>
-                    <td>@libro["StockTotal"]</td>
-                    <td>@libro["StockDisponible"]</td>
-                    <td>@(Convert.ToInt32(libro["StockTotal"]) - Convert.ToInt32(libro["StockDisponible"]))</td>
-                    <td>@(Convert.ToBoolean(libro["Activo"]) ? "Activo" : "Retirado")</td>
-                    <td>
-                        @if (Convert.ToBoolean(libro["Activo"]))
+    @* Filtro por categoría: reemplaza la columna de la tabla *@
+    <div class="category-filter" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="category-filter__item" aria-pressed="@(categoriaFiltro == string.Empty ? "true" : "false")"
+                @onclick='() => categoriaFiltro = string.Empty'>
+            Todas
+        </button>
+        @foreach (string categoria in Categorias())
+        {
+            <button type="button" class="category-filter__item" aria-pressed="@(categoriaFiltro == categoria ? "true" : "false")"
+                    @onclick="() => categoriaFiltro = categoria">
+                @categoria
+            </button>
+        }
+    </div>
+
+    <ul class="shelf" aria-label="Libros del inventario">
+        @foreach (DataRow libro in Libros_filtrados())
+        {
+            // Capturar valores para usar en @onclick (evitar problemas de parseo con indexadores)
+            string idLibro = libro["IdLibro"].ToString() ?? string.Empty;
+            string tituloLibro = libro["Titulo"].ToString() ?? string.Empty;
+            bool activo = Convert.ToBoolean(libro["Activo"]);
+            int stockTotal = Convert.ToInt32(libro["StockTotal"]);
+            int stockDisponible = Convert.ToInt32(libro["StockDisponible"]);
+            var lomos = Lomos(stockTotal, stockDisponible);
+
+            <li class="shelf-item @(activo ? "" : "shelf-item--retired")">
+                <img class="shelf-item__cover"
+                     src="@Portada(libro)"
+                     alt=""
+                     loading="lazy" decoding="async"
+                     onerror="this.onerror=null;this.src='/media/placeholder-book.svg'" />
+
+                <div class="shelf-item__info">
+                    <h2 class="shelf-item__title">@libro["Titulo"]</h2>
+                    <p class="shelf-item__author">@libro["Autor"]</p>
+                    <p class="shelf-item__meta">
+                        <span class="shelf-item__category">@libro["Categoria"]</span>
+                        <span class="shelf-item__isbn">ISBN @libro["ISBN"]</span>
+                    </p>
+                </div>
+
+                @* Cada lomo es un ejemplar: iluminado si está en el estante, en sombra si está prestado *@
+                <div class="shelf-item__stock">
+                    <div class="spines" aria-hidden="true">
+                        @for (int i = 0; i < lomos.Total; i++)
                         {
-                            <a href="@($"/libros/editar/{libro["IdLibro"]}")">Editar / ajustar stock</a>
-                            <text>@libro["Titulo"]</text>
-                                                <button type="button" class="btn btn-danger" @onclick="() => EliminarPorId(idLibro, tituloLibro)">Eliminar</button>
+                            <span class="spine @(i < lomos.Disponibles ? "spine--in" : "")"></span>
+                        }
+                    </div>
+                    <p class="shelf-item__count">
+                        @if (stockDisponible <= 0)
+                        {
+                            <strong>Agotado</strong>
                         }
                         else
                         {
-                            <button type="button" @onclick='() => Reactivar_libro(Convert.ToInt32(libro["IdLibro"]))'>Reactivar</button>
+                            <strong>@stockDisponible</strong> <span>de @stockTotal disponibles · @(stockTotal - stockDisponible) @(stockTotal - stockDisponible == 1 ? "prestado" : "prestados")</span>
                         }
-                    </td>
-                </tr>
-            }
-        </tbody>
-        </table>
-    </div>
+                    </p>
+                </div>
+
+                <div class="shelf-item__actions">
+                    @if (activo)
+                    {
+                        <a class="btn btn-ghost btn-sm" href="@($"/libros/editar/{libro["IdLibro"]}")">Editar / ajustar stock</a>
+                        <button type="button" class="btn btn-danger btn-sm" @onclick="() => EliminarPorId(idLibro, tituloLibro)">Eliminar</button>
+                    }
+                    else
+                    {
+                        <span class="badge">Retirado</span>
+                        <button type="button" class="btn btn-secondary btn-sm" @onclick='() => Reactivar_libro(Convert.ToInt32(libro["IdLibro"]))'>Reactivar</button>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
 }
 
 @code
@@ -88,6 +127,7 @@ else if (libros.Rows.Count > 0)
     private DataTable libros = new DataTable();
     private string error = string.Empty;
     private string mensaje = string.Empty;
+    private string categoriaFiltro = string.Empty;
 
     protected override void OnInitialized()
     {
@@ -107,6 +147,37 @@ else if (libros.Rows.Count > 0)
             logger.LogError(ex, "No se pudo cargar el inventario.");
             error = "No se pudo cargar el inventario. Pulsa Actualizar inventario para reintentar.";
         }
+    }
+
+    private List<string> Categorias()
+    {
+        return libros.AsEnumerable()
+            .Select(r => r["Categoria"].ToString() ?? string.Empty)
+            .Where(c => c != string.Empty)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToList();
+    }
+
+    private IEnumerable<DataRow> Libros_filtrados()
+    {
+        return libros.AsEnumerable()
+            .Where(r => categoriaFiltro == string.Empty || r["Categoria"].ToString() == categoriaFiltro);
+    }
+
+    private static string Portada(DataRow libro)
+    {
+        string? url = libro.Table.Columns.Contains("url_portada") ? libro["url_portada"]?.ToString() : null;
+        return string.IsNullOrWhiteSpace(url) ? "/media/placeholder-book.svg" : url;
+    }
+
+    // shortcut: se dibujan como máximo 12 lomos y con más ejemplares se escalan; el número exacto va en el texto
+    private static (int Total, int Disponibles) Lomos(int total, int disponibles)
+    {
+        if (total <= 12)
+            return (total, Math.Max(0, disponibles));
+
+        return (12, (int)Math.Round(Math.Max(0, disponibles) * 12.0 / total));
     }
 
     private void delegateEliminar(int id, string titulo)

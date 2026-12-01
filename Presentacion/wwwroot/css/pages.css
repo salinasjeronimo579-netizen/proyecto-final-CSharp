@@ -333,3 +333,196 @@
         justify-self: start;
     }
 }
+
+/* ==========================================================================
+   Inventario: el estante. Cada ejemplar es un lomo iluminado o en sombra.
+   ========================================================================== */
+
+.category-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-3);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* Los filtros son texto con una línea de luz, como los enlaces del menú */
+.category-filter .category-filter__item {
+    padding: 0.35rem 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+
+.category-filter .category-filter__item:hover:not(:disabled) {
+    background: none;
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+}
+
+.category-filter .category-filter__item[aria-pressed="true"] {
+    color: var(--color-secondary);
+    border-color: var(--color-secondary);
+}
+
+.shelf {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.shelf-item {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) minmax(12rem, 16rem) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+    transition: background var(--duration-base) var(--ease-out);
+}
+
+.shelf-item:hover {
+    background: linear-gradient(90deg, var(--color-candle-faint), transparent 70%);
+}
+
+/* Libro retirado: queda en penumbra */
+.shelf-item--retired .shelf-item__cover,
+.shelf-item--retired .shelf-item__info,
+.shelf-item--retired .shelf-item__stock {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+}
+
+.shelf-item__cover {
+    width: 3.25rem;
+    aspect-ratio: 2 / 3;
+    border-radius: 1px var(--radius-sm) var(--radius-sm) 1px;
+    object-fit: cover;
+    box-shadow: var(--shadow-sm);
+}
+
+.shelf-item__info {
+    min-width: 0;
+}
+
+.shelf-item__title {
+    font-size: 1.375rem;
+    line-height: 1.2;
+}
+
+.shelf-item__author {
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-style: italic;
+}
+
+.shelf-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-2);
+    margin-top: 0.25rem;
+    font-size: var(--text-xs);
+}
+
+.shelf-item__category {
+    color: var(--color-tertiary);
+    font-weight: 600;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+}
+
+.shelf-item__isbn {
+    color: var(--color-text-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+.shelf-item__count {
+    margin-top: 0.4rem;
+    color: var(--color-text-subtle);
+    font-size: var(--text-sm);
+}
+
+.shelf-item__count strong {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+}
+
+.shelf-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* ---- Lomos ---- */
+
+.spines {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 2.25rem;
+    padding-bottom: 2px;
+    border-bottom: 2px solid var(--color-border-strong);  /* la tabla del estante */
+}
+
+.spine {
+    width: 0.6rem;
+    height: 85%;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 1px 1px 0 0;
+    background: var(--color-primary);
+}
+
+/* Alturas distintas para que parezcan libros reales */
+.spine:nth-child(3n) {
+    height: 100%;
+}
+
+.spine:nth-child(4n + 1) {
+    height: 72%;
+}
+
+.spine--in {
+    border-color: transparent;
+    background: linear-gradient(90deg, #8F7A4E, var(--color-secondary) 50%, #A88C55);
+    box-shadow: 0 -4px 10px -4px var(--color-candle-wash);
+}
+
+@media (max-width: 900px) {
+    .shelf-item {
+        grid-template-columns: 3.25rem minmax(0, 1fr);
+        grid-template-areas:
+            "cover info"
+            "cover stock"
+            "cover actions";
+        row-gap: var(--space-1);
+    }
+
+    .shelf-item__cover {
+        grid-area: cover;
+        align-self: start;
+    }
+
+    .shelf-item__info {
+        grid-area: info;
+    }
+
+    .shelf-item__stock {
+        grid-area: stock;
+    }
+
+    .shelf-item__actions {
+        grid-area: actions;
+        justify-content: flex-start;
+    }
+}
