@@ -7,11 +7,19 @@
 @using Microsoft.Data.SqlClient
 @attribute [Authorize(Roles = "Administrador,Bibliotecario")]
 @inject CRegCategorias reglas
+@inject CRegLibros reglaslibros
 @inject ILogger<Categorias> logger
 
 <PageTitle>Categorías - Booker</PageTitle>
-<h1>Categorías</h1>
-<p><a href="/inventario">Volver al inventario</a></p>
+
+<header class="page-header">
+    <h1>Categorías</h1>
+    <div class="page-header__actions">
+        <a href="/inventario">Volver al inventario</a>
+        <button type="button" class="btn btn-ghost" @onclick="Cargar_categorias">Actualizar lista</button>
+    </div>
+</header>
+
 @if (!string.IsNullOrEmpty(mensaje))
 {
     <p role="status">@mensaje</p>
@@ -20,59 +28,86 @@
 {
     <p role="alert">@error</p>
 }
-<h2>@(categoria.IdCategoria == 0 ? "Nueva categoría" : "Editar categoría")</h2>
-<form method="post" @onsubmit="Guardar_categoria" @onsubmit:preventDefault>
-    <AntiforgeryToken />
-    <p>
-        <label for="nombre">Nombre</label>
-        <input id="nombre" @bind="categoria.Nombre" maxlength="100" required />
-    </p>
-    <p>
-        <label for="descripcion">Descripción (opcional)</label>
-        <textarea id="descripcion" @bind="categoria.Descripcion" maxlength="300"></textarea>
-    </p>
-    <button type="submit">Guardar categoría</button>
-    <button type="button" @onclick="Nueva_categoria">Cancelar / nueva categoría</button>
-</form>
-<button type="button" @onclick="Cargar_categorias">Actualizar lista</button>
-@if (categorias.Rows.Count == 0 && string.IsNullOrEmpty(error))
-{
-    <p>No hay categorías registradas.</p>
-}
-else
-{
-    <div class="table-wrap">
-        <table>
-            <caption>Categorías activas e inactivas</caption>
-        <thead>
-            <tr><th scope="col">Nombre</th>
-                <th scope="col">Descripción</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Acciones</th></tr>
-        </thead>
-        <tbody>
-            @foreach (DataRow fila in categorias.Rows)
+
+<div class="work-layout">
+
+    @* ---- Índice de categorías, como el de un libro ---- *@
+    <section aria-label="Categorías activas e inactivas">
+        @if (categorias.Rows.Count == 0 && string.IsNullOrEmpty(error))
+        {
+            <div class="empty-state">
+                <h2>No hay categorías registradas</h2>
+                <p>Crea la primera con el formulario para poder clasificar los libros.</p>
+            </div>
+        }
+        else
+        {
+            <ol class="category-index">
+                @foreach (DataRow fila in categorias.Rows)
+                {
+                    bool activa = Convert.ToBoolean(fila["Activo"]);
+                    string nombre = fila["Nombre"].ToString() ?? string.Empty;
+                    int cantidad = librosPorCategoria.GetValueOrDefault(nombre);
+                    bool editando = categoria.IdCategoria == Convert.ToInt32(fila["IdCategoria"]);
+
+                    <li class="category-index__entry @(activa ? "" : "category-index__entry--inactive") @(editando ? "category-index__entry--editing" : "")">
+                        <div class="category-index__line">
+                            <h2 class="category-index__name">@nombre</h2>
+                            <span class="category-index__leader" aria-hidden="true"></span>
+                            <span class="category-index__count">
+                                @cantidad <span>@(cantidad == 1 ? "libro" : "libros")</span>
+                            </span>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(fila["Descripcion"]?.ToString()))
+                        {
+                            <p class="category-index__description">@fila["Descripcion"]</p>
+                        }
+
+                        <div class="category-index__actions">
+                            @if (!activa)
+                            {
+                                <span class="badge">Inactiva</span>
+                            }
+                            <button type="button" class="btn btn-ghost btn-sm" @onclick="() => Editar_categoria(fila)">Editar</button>
+                            <button type="button" class="btn btn-ghost btn-sm" @onclick="() => Cambiar_estado(fila)">@(activa ? "Desactivar" : "Activar")</button>
+                        </div>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+
+    @* ---- Formulario: nueva categoría o edición de la seleccionada ---- *@
+    <aside class="work-layout__aside">
+        <h2>@(categoria.IdCategoria == 0 ? "Nueva categoría" : "Editar categoría")</h2>
+        <form method="post" @onsubmit="Guardar_categoria" @onsubmit:preventDefault>
+            <AntiforgeryToken />
+            <p>
+                <label for="nombre">Nombre</label>
+                <input id="nombre" @bind="categoria.Nombre" maxlength="100" required />
+            </p>
+            <p>
+                <label for="descripcion">Descripción (opcional)</label>
+                <textarea id="descripcion" @bind="categoria.Descripcion" maxlength="300"></textarea>
+            </p>
+            <button type="submit">Guardar categoría</button>
+            @if (categoria.IdCategoria != 0)
             {
-                <tr>
-                    <td>@fila["Nombre"]</td>
-                    <td>@fila["Descripcion"]</td>
-                    <td>@(Convert.ToBoolean(fila["Activo"]) ? "Activa" : "Inactiva")</td>
-                    <td>
-                        <button type="button" @onclick="() => Editar_categoria(fila)">Editar</button>
-                        <button type="button" @onclick="() => Cambiar_estado(fila)">@(Convert.ToBoolean(fila["Activo"]) ? "Desactivar" : "Activar")</button>
-                    </td>
-                </tr>
+                <button type="button" @onclick="Nueva_categoria">Cancelar edición</button>
             }
-        </tbody>
-        </table>
-    </div>
-}
+        </form>
+    </aside>
+
+</div>
+
 @code
 {
     private DataTable categorias = new DataTable();
     private CECategorias categoria = new CECategorias();
     private string mensaje = string.Empty;
     private string error = string.Empty;
+    private Dictionary<string, int> librosPorCategoria = new Dictionary<string, int>();
 
     protected override void OnInitialized()
     {
@@ -86,6 +121,12 @@ else
         {
             using DataSet ds = reglas.Listar_categorias(true);
             categorias = ds.Tables[0].Copy();
+
+            // Cantidad de libros activos por categoría, para el "número de página" del índice
+            using DataSet dsLibros = reglaslibros.Buscar_libros();
+            librosPorCategoria = dsLibros.Tables[0].AsEnumerable()
+                .GroupBy(r => r["Categoria"].ToString() ?? string.Empty)
+                .ToDictionary(g => g.Key, g => g.Count());
         }
         catch (Exception ex)
         {

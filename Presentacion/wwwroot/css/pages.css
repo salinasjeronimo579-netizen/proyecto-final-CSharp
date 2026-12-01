@@ -69,18 +69,17 @@
     color: var(--color-text-muted);
 }
 
-/* ==========================================================================
-   Préstamos: fichas con una vela que se consume hasta el vencimiento
-   ========================================================================== */
+/* ---- Distribución de trabajo: contenido + formulario fijo a la derecha ----
+   La usan Préstamos y Categorías. */
 
-.loans-layout {
+.work-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
     align-items: start;
     gap: var(--space-5);
 }
 
-.loans-layout__aside {
+.work-layout__aside {
     position: sticky;
     top: calc(var(--header-height) + var(--space-2));
     padding: var(--space-3);
@@ -90,20 +89,29 @@
     box-shadow: var(--shadow-md);
 }
 
-.loans-layout__aside h2 {
+.work-layout__aside h2 {
     margin-bottom: var(--space-2);
     font-size: var(--text-h2);
 }
 
-.loans-layout__aside form button[type="submit"] {
+.work-layout__aside form button[type="submit"] {
     width: 100%;
 }
 
-.loans-layout__hint {
+.work-layout__aside form button + button {
+    width: 100%;
+    margin: 0.5rem 0 0;
+}
+
+.work-layout__hint {
     margin-top: var(--space-2);
     color: var(--color-text-subtle);
     font-size: var(--text-sm);
 }
+
+/* ==========================================================================
+   Préstamos: fichas con una vela que se consume hasta el vencimiento
+   ========================================================================== */
 
 .loan-board {
     display: grid;
@@ -300,11 +308,11 @@
 /* ---- Responsive ---- */
 
 @media (max-width: 1000px) {
-    .loans-layout {
+    .work-layout {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .loans-layout__aside {
+    .work-layout__aside {
         position: static;
     }
 }
@@ -701,4 +709,89 @@
 
 .reader-card--inactive .member__seal {
     filter: grayscale(1);
+}
+
+/* ==========================================================================
+   Categorías: el índice de un libro, con puntos guía hasta la cantidad
+   ========================================================================== */
+
+.category-index {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.category-index__entry {
+    padding: var(--space-3) var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+    transition: background var(--duration-base) var(--ease-out);
+}
+
+.category-index__entry:first-child {
+    padding-top: var(--space-1);
+}
+
+.category-index__entry:hover,
+.category-index__entry--editing {
+    background: linear-gradient(90deg, var(--color-candle-faint), transparent 70%);
+}
+
+.category-index__entry--editing .category-index__name {
+    color: var(--color-secondary);
+}
+
+.category-index__entry--inactive .category-index__line,
+.category-index__entry--inactive .category-index__description {
+    opacity: 0.45;
+}
+
+.category-index__line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+}
+
+.category-index__name {
+    font-size: 1.75rem;
+    font-weight: 500;
+}
+
+/* Puntos guía, como los que unen el capítulo con su página */
+.category-index__leader {
+    flex: 1;
+    min-width: 2rem;
+    border-bottom: 2px dotted var(--color-border-strong);
+    transform: translateY(-0.35em);
+}
+
+.category-index__count {
+    color: var(--color-secondary);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+}
+
+.category-index__count span {
+    color: var(--color-text-subtle);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 500;
+}
+
+.category-index__description {
+    margin-top: 0.25rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-style: italic;
+}
+
+.category-index__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--space-2);
 }

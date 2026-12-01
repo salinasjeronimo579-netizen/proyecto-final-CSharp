@@ -37,7 +37,7 @@
 
 <AuthorizeView Roles="Administrador,Bibliotecario" Context="sesion">
     <Authorized>
-        <div class="loans-layout">
+        <div class="work-layout">
 
             @* ---- Fichas de préstamo agrupadas por urgencia ---- *@
             <section class="loan-board" aria-label="Listado de préstamos">
@@ -143,7 +143,7 @@
             </section>
 
             @* ---- Registro de un préstamo nuevo ---- *@
-            <aside class="loans-layout__aside">
+            <aside class="work-layout__aside">
                 <h2>Registrar préstamo</h2>
                 <form method="post" @onsubmit="() => Registrar_prestamo(sesion.User)" @onsubmit:preventDefault>
                     <AntiforgeryToken />
@@ -183,7 +183,7 @@
                     </p>
                     <button type="submit" disabled="@(!cargado)">Registrar préstamo</button>
                 </form>
-                <p class="loans-layout__hint">Solo se ofrecen lectores activos y libros disponibles. Se permite un máximo de 3 préstamos pendientes por lector.</p>
+                <p class="work-layout__hint">Solo se ofrecen lectores activos y libros disponibles. Se permite un máximo de 3 préstamos pendientes por lector.</p>
             </aside>
 
         </div>
