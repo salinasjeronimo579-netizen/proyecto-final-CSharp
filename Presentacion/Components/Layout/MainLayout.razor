@@ -1,9 +1,78 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
 
-@Body
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header class="site-header">
+    <div class="site-header__inner container">
+        <a class="brand" href="/inicio" aria-label="Booker, ir al inicio">
+            <span class="brand-logo">
+                <img class="brand-logo__img"
+                     src="/imagenes/Logo%20booker%20horizontal.jpeg"
+                     alt="Booker · Gestión bibliotecaria" />
+            </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navegación principal">
+            <NavLink href="/inicio" class="nav-link">Inicio</NavLink>
+            <AuthorizeView Roles="Administrador">
+                <Authorized>
+                    <NavLink href="/admin" class="nav-link">Usuarios</NavLink>
+                </Authorized>
+            </AuthorizeView>
+            <AuthorizeView Roles="Administrador,Bibliotecario">
+                <Authorized>
+                    <NavLink href="/inventario" class="nav-link">Inventario</NavLink>
+                    <NavLink href="/prestamos" class="nav-link">Préstamos</NavLink>
+                </Authorized>
+            </AuthorizeView>
+            <AuthorizeView Roles="Bibliotecario">
+                <Authorized>
+                    <NavLink href="/lectores/registro" class="nav-link">Nuevo lector</NavLink>
+                </Authorized>
+            </AuthorizeView>
+        </nav>
+
+        <div class="header-actions">
+            <AuthorizeView>
+                <Authorized>
+                    <span class="user-chip">@context.User.Identity?.Name</span>
+                    <form class="logout-form" method="post" action="/auth/logout">
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn-ghost btn-sm">Cerrar sesión</button>
+                    </form>
+                </Authorized>
+                <NotAuthorized>
+                    <NavLink href="/login" class="btn btn-accent btn-sm">Iniciar sesión</NavLink>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+</header>
+
+<main id="contenido" class="site-main container" tabindex="-1">
+    @Body
+</main>
+
+<footer class="site-footer">
+    <div class="container site-footer__inner">
+        <p><strong>Booker</strong> · Gestión bibliotecaria</p>
+        <p>Donde cada libro encuentra a su lector.</p>
+    </div>
+</footer>
+
+@* Acceso al manual desde cualquier página: siempre visible, al pasar el mouse salta y muestra el texto *@
+<a class="help-button" href="/manual" aria-label="Abrir el manual de usuario">
+    <svg class="help-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />
+        <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
+    </svg>
+    <span class="help-button__label">Manual de usuario</span>
+</a>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    Ocurrió un error inesperado.
+    <a href="." class="reload">Recargar</a>
+    <span class="dismiss" aria-hidden="true">×</span>
 </div>

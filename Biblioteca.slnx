@@ -1,6 +1,6 @@
 <Solution>
-  <Project Path="CDatos/CDatos.csproj" />
-  <Project Path="CEntidades/CEntidades.csproj" />
-  <Project Path="CReglas/CReglas.csproj" />
-  <Project Path="Presentacion/Presentacion.csproj" />
+    <Project Path="CDatos/CDatos.csproj" />
+    <Project Path="CEntidades/CEntidades.csproj" />
+    <Project Path="CReglas/CReglas.csproj" />
+    <Project Path="Presentacion/Presentacion.csproj" />
 </Solution>

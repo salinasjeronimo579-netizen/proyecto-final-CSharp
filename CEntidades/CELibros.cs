@@ -1,0 +1,24 @@
+namespace CEntidades;
+
+public class CELibros
+{
+    private int idLibro;
+    private int idCategoria;
+    private string ISBN = string.Empty;
+    private string titulo = string.Empty;
+    private string autor = string.Empty;
+    private int stockTotal;
+    private int stockDisponible;
+    private bool activo;
+    private string urlPortada = string.Empty;
+
+    public int IdLibro { get => idLibro; set => idLibro = value; }
+    public int IdCategoria { get => idCategoria; set => idCategoria = value; }
+    public string ISBN1 { get => ISBN; set => ISBN = value; }
+    public string Titulo { get => titulo; set => titulo = value; }
+    public string Autor { get => autor; set => autor = value; }
+    public int StockTotal { get => stockTotal; set => stockTotal = value; }
+    public int StockDisponible { get => stockDisponible; set => stockDisponible = value; }
+    public bool Activo { get => activo; set => activo = value; }
+    public string UrlPortada { get => urlPortada; set => urlPortada = value; }
+}

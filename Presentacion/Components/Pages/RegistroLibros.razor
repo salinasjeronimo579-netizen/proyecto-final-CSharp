@@ -1,0 +1,209 @@
+@page "/libros/registro"
+@page "/libros/editar/{IdLibro:int}"
+@using System.Data
+@using CEntidades
+@using CReglas
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.Data.SqlClient
+@attribute [Authorize(Roles = "Administrador,Bibliotecario")]
+@inject CRegLibros reglas
+@inject CRegCategorias reglascategorias
+@inject ILogger<RegistroLibros> logger
+@inject IJSRuntime js
+
+<PageTitle>@(IdLibro > 0 ? "Editar libro" : "Registrar libro") - Booker</PageTitle>
+<h1>@(IdLibro > 0 ? "Editar libro" : "Registrar libro")</h1>
+
+@if (categorias.Rows.Count == 0)
+{
+    <p>No hay categorías disponibles. Necesitas una categoría activa para registrar libros.</p>
+}
+<button type="button" @onclick="Cargar_categorias">Actualizar categorías</button>
+
+<form method="post" @onsubmit="Guardar_libro" @onsubmit:preventDefault>
+    <AntiforgeryToken />
+
+    <p>
+        <label for="categoria">Categoría</label>
+        <select id="categoria" @bind="oentlibro.IdCategoria">
+            <option value="0">Selecciona una categoría</option>
+            @foreach (DataRow categoria in categorias.Rows)
+            {
+                <option value="@categoria["IdCategoria"]">@categoria["Nombre"]</option>
+            }
+        </select>
+    </p>
+    <p>
+        <label for="isbn">ISBN</label>
+        <input id="isbn" type="text" @bind="oentlibro.ISBN1" maxlength="13" required />
+    </p>
+    <p>
+        <label for="titulo">Título</label>
+        <input id="titulo" type="text" @bind="oentlibro.Titulo" maxlength="200" required />
+    </p>
+    <p>
+        <label for="autor">Autor</label>
+        <input id="autor" type="text" @bind="oentlibro.Autor" maxlength="200" required />
+    </p>
+    <p>
+        <label for="url_portada">URL de portada</label>
+        <input id="url_portada" type="text" @bind="oentlibro.UrlPortada" placeholder="https://ejemplo.com/portada.jpg" />
+    </p>
+
+    <p>
+        <label for="cantidad">Cantidad de ejemplares</label>
+        <input id="cantidad" type="number" @bind="oentlibro.StockTotal" min="0" max="2147483647" step="1" required />
+    </p>
+
+    <p>El stock disponible se calcula descontando los ejemplares prestados. No puedes reducir el total por debajo de los préstamos activos.</p>
+    <button type="submit" disabled="@(categorias.Rows.Count == 0 || !libroCargado)">@(IdLibro > 0 ? "Guardar cambios" : "Registrar libro")</button>
+</form>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="status">@mensaje</p>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <p role="alert">@error</p>
+}
+
+<p><a href="/inventario">Volver al inventario</a></p>
+
+@code
+{
+    [Parameter]
+    public int IdLibro { get; set; }
+
+    private bool libroCargado;
+    private CELibros oentlibro = new CELibros();
+    private string mensaje = string.Empty;
+    private string error = string.Empty;
+
+    private DataTable categorias = new DataTable();
+
+    protected override void OnParametersSet()
+    {
+        mensaje = string.Empty;
+        oentlibro = new CELibros();
+        libroCargado = IdLibro == 0;
+        Cargar_categorias();
+        if (IdLibro != 0)
+            Cargar_libro();
+    }
+
+    private void Cargar_libro()
+    {
+        try
+        {
+            using DataSet ds = reglas.Consultar_libro(new CELibros { IdLibro = IdLibro });
+            if (ds.Tables[0].Rows.Count == 0)
+            {
+                error = "El libro no existe.";
+                return;
+            }
+
+            DataRow fila = ds.Tables[0].Rows[0];
+            if (!Convert.ToBoolean(fila["Activo"]))
+            {
+                error = "El libro ya fue retirado del inventario.";
+                return;
+            }
+
+            oentlibro = new CELibros
+            {
+                IdLibro = Convert.ToInt32(fila["IdLibro"]),
+                IdCategoria = Convert.ToInt32(fila["IdCategoria"]),
+                ISBN1 = fila["ISBN"].ToString()!,
+                Titulo = fila["Titulo"].ToString()!,
+                Autor = fila["Autor"].ToString()!,
+                UrlPortada = fila["url_portada"].ToString() ?? string.Empty,
+                StockTotal = Convert.ToInt32(fila["StockTotal"])
+            };
+            libroCargado = true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo cargar el libro.");
+            error = "No se pudo cargar el libro. Vuelve al inventario e inténtalo nuevamente.";
+        }
+    }
+
+    private void Cargar_categorias()
+    {
+        error = string.Empty;
+        try
+        {
+            using DataSet ds = reglascategorias.Listar_categorias();
+            categorias = ds.Tables[0].Copy();
+            oentlibro.IdCategoria = 0;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudieron cargar las categorías.");
+            error = "No se pudieron cargar las categorías. Pulsa Actualizar categorías para reintentar.";
+        }
+    }
+
+    private async Task Guardar_libro()
+    {
+        mensaje = string.Empty;
+        error = string.Empty;
+        if (!libroCargado)
+        {
+            error = "Primero debes cargar un libro válido.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
+            return;
+        }
+
+        try
+        {
+            bool guardar;
+            if (IdLibro > 0)
+                guardar = reglas.Actualizar_libro(oentlibro);
+            else
+                guardar = reglas.Guardar_libro(oentlibro);
+            if (guardar)
+            {
+                if (IdLibro > 0)
+                {
+                    mensaje = "Libro actualizado correctamente.";
+                    await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", mensaje, "success" });
+                }
+                else
+                {
+                    mensaje = "Libro registrado correctamente.";
+                    oentlibro = new CELibros();
+                    await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", mensaje, "success" });
+                }
+            }
+            else
+            {
+                error = "No se pudo guardar el libro. Inténtalo nuevamente.";
+                await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
+            }
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
+        }
+        catch (SqlException ex) when (ex.Number == 50030 || ex.Number == 50031 || ex.Number == 50032 || ex.Number == 50033 || ex.Number == 50034)
+        {
+            error = ex.Message;
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
+        }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+        {
+            error = "Ya existe un libro con ese ISBN.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo guardar el libro.");
+            error = "No se pudo guardar el libro. Inténtalo nuevamente.";
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", error, "error" });
+        }
+    }
+}

@@ -1,0 +1,10 @@
+Imagenes/
+bin/
+obj/
+*.suo
+*.user
+Presentacion/appsettings.Local.json
+seeder/credenciales.local.txt
+
+# Configuración local de agentes (la crea impeccable update)
+.gemini/

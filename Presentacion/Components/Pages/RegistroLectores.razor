@@ -1,0 +1,102 @@
+@page "/lectores/registro"
+@using Microsoft.AspNetCore.Components.Authorization
+@using CEntidades
+@using CReglas
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.Data.SqlClient
+@attribute [Authorize(Roles = "Administrador,Bibliotecario")]
+@inject CRegLectores reglas
+@inject ILogger<RegistroLectores> logger
+
+<PageTitle>Registrar lector - Booker</PageTitle>
+<h1>Registrar lector</h1>
+
+<form method="post" @onsubmit="Guardar_lector" @onsubmit:preventDefault>
+    <AntiforgeryToken />
+
+    <p>
+        <label for="documento">Documento</label>
+        <input id="documento" type="text" @bind="oentlector.Documento" maxlength="20" required />
+    </p>
+    <p>
+        <label for="nombres">Nombres</label>
+        <input id="nombres" type="text" @bind="oentlector.Nombres" maxlength="100" required />
+    </p>
+    <p>
+        <label for="apellidos">Apellidos</label>
+        <input id="apellidos" type="text" @bind="oentlector.Apellidos" maxlength="100" required />
+    </p>
+    <p>
+        <label for="correo">Correo electrónico</label>
+        <input id="correo" type="email" @bind="oentlector.Correo" maxlength="254" required />
+    </p>
+    <p>
+        <label for="telefono">Teléfono (opcional)</label>
+        <input id="telefono" type="tel" @bind="oentlector.Telefono" maxlength="25" />
+    </p>
+
+    <button type="submit">Registrar lector</button>
+</form>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="status">@mensaje</p>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <p role="alert">@error</p>
+}
+
+<AuthorizeView Roles="Administrador">
+    <Authorized>
+        <p><a href="/admin">Volver a Admin</a></p>
+    </Authorized>
+    <NotAuthorized>
+        <p><a href="/inicio">Volver al inicio</a></p>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code
+{
+    private CELectores oentlector = new CELectores();
+    private string mensaje = string.Empty;
+    private string error = string.Empty;
+
+    private void Guardar_lector()
+    {
+        mensaje = string.Empty;
+        error = string.Empty;
+
+        try
+        {
+            bool guardar = reglas.Guardar_lector(oentlector);
+            if (guardar)
+            {
+                mensaje = "Lector registrado correctamente.";
+                oentlector = new CELectores();
+            }
+            else
+            {
+                error = "No se pudo registrar el lector. Inténtalo nuevamente.";
+            }
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number == 50020 || ex.Number == 50021)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+        {
+            error = "Ya existe un lector con ese documento o correo.";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo registrar el lector.");
+            error = "No se pudo registrar el lector. Inténtalo nuevamente.";
+        }
+    }
+}

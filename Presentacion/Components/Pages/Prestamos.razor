@@ -1,0 +1,353 @@
+@page "/prestamos"
+@using System.Data
+@using System.Globalization
+@using System.Security.Claims
+@using CEntidades
+@using CReglas
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Data.SqlClient
+@attribute [Authorize(Roles = "Administrador,Bibliotecario")]
+@inject CRegPrestamos reglas
+@inject CRegLectores reglaslectores
+@inject CRegLibros reglaslibros
+@inject ILogger<Prestamos> logger
+
+<PageTitle>Préstamos - Booker</PageTitle>
+<header class="page-header">
+    <h1>Préstamos y devoluciones</h1>
+    <div class="page-header__actions">
+        <label class="page-header__toggle">
+            <input type="checkbox" @bind="incluirDevueltos" @bind:after="Cargar_datos" />
+            Incluir devueltos (historial)
+        </label>
+        <button type="button" class="btn btn-ghost" @onclick="Cargar_datos">Actualizar</button>
+    </div>
+</header>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p role="status">@mensaje</p>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <p role="alert">@error</p>
+}
+
+<AuthorizeView Roles="Administrador,Bibliotecario" Context="sesion">
+    <Authorized>
+        <div class="work-layout">
+
+            @* ---- Fichas de préstamo agrupadas por urgencia ---- *@
+            <section class="loan-board" aria-label="Listado de préstamos">
+                @if (prestamos.Rows.Count == 0 && cargado)
+                {
+                    <div class="empty-state">
+                        <h2>No hay préstamos para mostrar</h2>
+                        <p>Cuando registres un préstamo, su ficha aparecerá aquí con la cuenta regresiva de su vencimiento.</p>
+                    </div>
+                }
+
+                @foreach (var grupo in Grupos_prestamos())
+                {
+                    <section class="loan-group loan-group--@grupo.Clase">
+                        <h2 class="loan-group__title">
+                            @grupo.Titulo
+                            <span class="loan-group__count">@grupo.Filas.Count</span>
+                        </h2>
+
+                        <div class="loan-group__cards">
+                            @foreach (DataRow fila in grupo.Filas)
+                            {
+                                int idPrestamo = Convert.ToInt32(fila["IdPrestamo"]);
+                                bool devuelto = !fila.IsNull("FechaDevolucion");
+                                int diasRestantes = Dias_restantes(fila);
+
+                                <article class="loan-card">
+                                    @* La vela se consume a medida que se acerca el vencimiento *@
+                                    <div class="loan-card__candle @(devuelto ? "loan-card__candle--out" : "")"
+                                         style="--vela: @Vela_restante(fila).ToString(CultureInfo.InvariantCulture)"
+                                         aria-hidden="true">
+                                        <span class="loan-card__flame"></span>
+                                        <span class="loan-card__wax"></span>
+                                    </div>
+
+                                    <div class="loan-card__body">
+                                        <h3 class="loan-card__book">@fila["Libro"]</h3>
+                                        <p class="loan-card__reader">
+                                            @fila["Lector"]
+                                            <span class="loan-card__document">@fila["Documento"]</span>
+                                        </p>
+                                        @if (!string.IsNullOrWhiteSpace(fila["Observaciones"]?.ToString()))
+                                        {
+                                            <p class="loan-card__notes">@fila["Observaciones"]</p>
+                                        }
+                                    </div>
+
+                                    <div class="loan-card__due">
+                                        @if (devuelto)
+                                        {
+                                            <p class="loan-card__countdown"><strong>Devuelto</strong></p>
+                                            <p class="loan-card__dates">el @Fecha_corta(fila["FechaDevolucion"])</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="loan-card__countdown">
+                                                @if (diasRestantes < 0)
+                                                {
+                                                    <strong>@(-diasRestantes)</strong> @(diasRestantes == -1 ? "día de retraso" : "días de retraso")
+                                                }
+                                                else if (diasRestantes == 0)
+                                                {
+                                                    <strong>Hoy</strong> <span>vence</span>
+                                                }
+                                                else
+                                                {
+                                                    <strong>@diasRestantes</strong> @(diasRestantes == 1 ? "día restante" : "días restantes")
+                                                }
+                                            </p>
+                                            <p class="loan-card__dates">
+                                                @Fecha_corta(fila["FechaPrestamo"]) → @Fecha_corta(fila["FechaVencimiento"])
+                                            </p>
+                                        }
+                                    </div>
+
+                                    @if (!devuelto && idDevolver != idPrestamo)
+                                    {
+                                        <button type="button" class="btn btn-secondary btn-sm loan-card__action"
+                                                @onclick="() => Seleccionar_devolucion(fila)">
+                                            Devolver
+                                        </button>
+                                    }
+
+                                    @* Confirmación dentro de la misma ficha, sin saltar a otra parte de la página *@
+                                    @if (idDevolver == idPrestamo)
+                                    {
+                                        <form class="loan-card__confirm" method="post"
+                                              @onsubmit="() => Devolver_prestamo(sesion.User)" @onsubmit:preventDefault>
+                                            <AntiforgeryToken />
+                                            <p>
+                                                <label for="notas-devolucion">Observaciones (opcional; vacío conserva las anteriores)</label>
+                                                <textarea id="notas-devolucion" @bind="notasDevolucion" maxlength="500"></textarea>
+                                            </p>
+                                            <button type="submit">Confirmar devolución</button>
+                                            <button type="button" @onclick="Cancelar_devolucion">Cancelar</button>
+                                        </form>
+                                    }
+                                </article>
+                            }
+                        </div>
+                    </section>
+                }
+            </section>
+
+            @* ---- Registro de un préstamo nuevo ---- *@
+            <aside class="work-layout__aside">
+                <h2>Registrar préstamo</h2>
+                <form method="post" @onsubmit="() => Registrar_prestamo(sesion.User)" @onsubmit:preventDefault>
+                    <AntiforgeryToken />
+                    <p>
+                        <label for="lector">Lector activo</label>
+                        <select id="lector" @bind="prestamo.IdLector">
+                            <option value="0">Selecciona un lector</option>
+                            @foreach (DataRow lector in lectores.Rows)
+                            {
+                                @if (lector["Estado"].ToString() == "Activo")
+                                {
+                                    <option value="@lector["IdLector"]">@lector["Documento"] - @lector["Nombres"] @lector["Apellidos"]</option>
+                                }
+                            }
+                        </select>
+                    </p>
+                    <p>
+                        <label for="libro">Libro disponible</label>
+                        <select id="libro" @bind="prestamo.IdLibro">
+                            <option value="0">Selecciona un libro</option>
+                            @foreach (DataRow libro in libros.Rows)
+                            {
+                                @if (Convert.ToInt32(libro["StockDisponible"]) > 0)
+                                {
+                                    <option value="@libro["IdLibro"]">@libro["Titulo"] - @libro["ISBN"] (@libro["StockDisponible"] disponibles)</option>
+                                }
+                            }
+                        </select>
+                    </p>
+                    <p>
+                        <label for="dias">Días de préstamo</label>
+                        <input id="dias" type="number" @bind="dias" min="1" max="365" required />
+                    </p>
+                    <p>
+                        <label for="notas">Observaciones (opcional)</label>
+                        <textarea id="notas" @bind="prestamo.Observaciones" maxlength="500"></textarea>
+                    </p>
+                    <button type="submit" disabled="@(!cargado)">Registrar préstamo</button>
+                </form>
+                <p class="work-layout__hint">Solo se ofrecen lectores activos y libros disponibles. Se permite un máximo de 3 préstamos pendientes por lector.</p>
+            </aside>
+
+        </div>
+    </Authorized>
+</AuthorizeView>
+
+@code
+{
+    private DataTable lectores = new DataTable();
+    private DataTable libros = new DataTable();
+    private DataTable prestamos = new DataTable();
+    private CEPrestamos prestamo = new CEPrestamos();
+    private int dias = 7;
+    private bool incluirDevueltos;
+    private bool cargado;
+    private int idDevolver;
+    private string notasDevolucion = string.Empty;
+    private string mensaje = string.Empty;
+    private string error = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        Cargar_datos();
+    }
+
+    private void Cargar_datos()
+    {
+        error = string.Empty;
+        cargado = false;
+        try
+        {
+            using DataSet dsLectores = reglaslectores.Buscar_lectores();
+            using DataSet dsLibros = reglaslibros.Buscar_libros();
+            using DataSet dsPrestamos = reglas.Listar_prestamos(incluirDevueltos);
+            lectores = dsLectores.Tables[0].Copy();
+            libros = dsLibros.Tables[0].Copy();
+            prestamos = dsPrestamos.Tables[0].Copy();
+            cargado = true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al cargar préstamos.");
+            error = "No se pudieron cargar los datos. Pulsa Actualizar para reintentar.";
+        }
+    }
+
+    private void Registrar_prestamo(ClaimsPrincipal usuario)
+    {
+        mensaje = string.Empty;
+        error = string.Empty;
+        if (!cargado)
+        {
+            error = "Carga los datos antes de registrar un préstamo.";
+            return;
+        }
+        try
+        {
+            prestamo.IdUsuarioPrestamo = Convert.ToInt32(usuario.FindFirstValue(ClaimTypes.NameIdentifier));
+            reglas.Guardar_prestamo(prestamo, dias);
+            prestamo = new CEPrestamos();
+            Cargar_datos();
+            mensaje = "Préstamo registrado correctamente. Se descontó un ejemplar disponible.";
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
+        {
+            error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al registrar préstamo.");
+            error = "No se pudo registrar el préstamo. Inténtalo nuevamente.";
+        }
+    }
+
+    private void Seleccionar_devolucion(DataRow fila)
+    {
+        idDevolver = Convert.ToInt32(fila["IdPrestamo"]);
+        notasDevolucion = string.Empty;
+        mensaje = string.Empty;
+        error = string.Empty;
+    }
+
+    // Días que faltan para el vencimiento; negativo si ya venció
+    private static int Dias_restantes(DataRow fila)
+    {
+        return (Convert.ToDateTime(fila["FechaVencimiento"]).Date - DateTime.Today).Days;
+    }
+
+    // Parte del plazo que queda (de 1 a 0): define la altura de la vela
+    private static double Vela_restante(DataRow fila)
+    {
+        if (!fila.IsNull("FechaDevolucion"))
+            return 0.15;
+
+        DateTime inicio = Convert.ToDateTime(fila["FechaPrestamo"]).Date;
+        DateTime fin = Convert.ToDateTime(fila["FechaVencimiento"]).Date;
+        double plazo = Math.Max(1, (fin - inicio).Days);
+        return Math.Clamp(Dias_restantes(fila) / plazo, 0.05, 1);
+    }
+
+    private static string Fecha_corta(object fecha)
+    {
+        return Convert.ToDateTime(fecha).ToString("d MMM yyyy", CultureInfo.GetCultureInfo("es-ES"));
+    }
+
+    // Agrupa los préstamos por urgencia; los grupos vacíos no se muestran
+    private List<(string Titulo, string Clase, List<DataRow> Filas)> Grupos_prestamos()
+    {
+        List<DataRow> filas = prestamos.AsEnumerable().ToList();
+        List<DataRow> pendientes = filas
+            .Where(f => f.IsNull("FechaDevolucion"))
+            .OrderBy(Dias_restantes)
+            .ToList();
+
+        var grupos = new List<(string Titulo, string Clase, List<DataRow> Filas)>
+        {
+            ("Vencidos", "vencido", pendientes.Where(f => f["Estado"].ToString() == "Vencido" || Dias_restantes(f) < 0).ToList()),
+            ("Vencen esta semana", "proximo", pendientes.Where(f => f["Estado"].ToString() != "Vencido" && Dias_restantes(f) is >= 0 and <= 7).ToList()),
+            ("Al día", "al-dia", pendientes.Where(f => f["Estado"].ToString() != "Vencido" && Dias_restantes(f) > 7).ToList()),
+            ("Devueltos", "devuelto", filas.Where(f => !f.IsNull("FechaDevolucion")).ToList())
+        };
+
+        return grupos.Where(g => g.Filas.Count > 0).ToList();
+    }
+
+    private void Cancelar_devolucion()
+    {
+        idDevolver = 0;
+    }
+
+    private void Devolver_prestamo(ClaimsPrincipal usuario)
+    {
+        mensaje = string.Empty;
+        error = string.Empty;
+        if (idDevolver <= 0)
+            return;
+        try
+        {
+            reglas.Devolver_prestamo(new CEPrestamos
+            {
+                IdPrestamo = idDevolver,
+                IdUsuarioDevolucion = Convert.ToInt32(usuario.FindFirstValue(ClaimTypes.NameIdentifier)),
+                Observaciones = notasDevolucion
+            });
+            Cancelar_devolucion();
+            Cargar_datos();
+            mensaje = "Devolución registrada correctamente. Se recuperó un ejemplar disponible.";
+        }
+        catch (ValidationException ex)
+        {
+            error = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number >= 50000 && ex.Number < 50100)
+        {
+            error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error al devolver préstamo.");
+            error = "No se pudo registrar la devolución. Inténtalo nuevamente.";
+        }
+    }
+}

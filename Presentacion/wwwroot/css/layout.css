@@ -1,0 +1,742 @@
+/* ==========================================================================
+   Booker · Layout
+   Shell de la aplicación: header, navegación, main, footer, hero y auth.
+   ========================================================================== */
+
+/* ---- Header ---- */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    color: var(--color-text);
+    background: var(--color-header);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--header-height);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--color-text);
+    text-decoration: none;
+    transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.brand:hover {
+    color: var(--color-text);
+    opacity: 0.9;
+}
+
+.brand-logo {
+    position: relative;
+    display: block;
+    width: 12.5rem;
+    aspect-ratio: 3.45 / 1;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.brand-logo--aside {
+    width: 12.5rem;
+    margin-bottom: var(--space-2);
+}
+
+.brand-logo__img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 168%;
+    max-width: none;
+    height: auto;
+    transform: translate(-49.4%, -50.9%);
+    filter: brightness(1.02) contrast(1.22);
+    mix-blend-mode: lighten;
+    pointer-events: none;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+}
+
+.nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.85rem;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--duration-fast) var(--ease-out);
+}
+
+/* Línea de luz bajo el enlace: se enciende al pasar el mouse y en la página activa */
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.2rem;
+    height: 1px;
+    background: var(--color-secondary);
+    transform: scaleX(0);
+    transition: transform var(--duration-base) var(--ease-out);
+}
+
+.nav-link:hover {
+    color: var(--color-text);
+}
+
+.nav-link:hover::after {
+    transform: scaleX(1);
+    opacity: 0.5;
+}
+
+.nav-link.active {
+    color: var(--color-secondary);
+}
+
+.nav-link.active::after {
+    transform: scaleX(1);
+    opacity: 1;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 0.5rem;
+}
+
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 12rem;
+    padding: 0.375rem 0.25rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-chip::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--color-secondary);
+    box-shadow: 0 0 10px 2px var(--color-candle-wash);
+    flex-shrink: 0;
+}
+
+.logout-form {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+
+/* ---- Main ---- */
+
+.site-main {
+    position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    padding-block: clamp(2rem, 5vw, 3.5rem) var(--space-8);
+}
+
+.site-main > * + * {
+    margin-top: var(--space-2);
+}
+
+/* Título de página con un filete de luz debajo, como el de un libro */
+.site-main > h1,
+.auth__panel h1 {
+    margin-top: 0;
+    margin-bottom: var(--space-1);
+}
+
+.site-main > h1::after,
+.page-header h1::after,
+.auth__panel h1::after {
+    content: "";
+    display: block;
+    width: 5rem;
+    height: 1px;
+    margin-top: 0.75rem;
+    background: linear-gradient(90deg, var(--color-secondary), transparent);
+}
+
+.site-main > h2 {
+    margin-top: var(--space-6);
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.site-main > h1 + h2 {
+    margin-top: var(--space-2);
+}
+
+/* ---- Hero (Inicio) ---- */
+
+.hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    overflow: hidden;
+    padding: clamp(2rem, 5vw, 4rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    /* Claro de luz al fondo del bosque, como en el video */
+    background:
+        radial-gradient(28rem 20rem at 72% 70%, var(--color-candle-wash), transparent 70%),
+        var(--color-primary);
+    box-shadow: var(--shadow-md);
+}
+
+/* Ramas recortadas en las dos esquinas del hero */
+.hero::before,
+.hero::after {
+    content: "";
+    position: absolute;
+    width: clamp(10rem, 22vw, 16rem);
+    aspect-ratio: 1;
+    background: var(--image-ramas) no-repeat center / contain;
+    pointer-events: none;
+}
+
+.hero::before {
+    left: 0;
+    bottom: 0;
+}
+
+.hero::after {
+    right: 0;
+    top: 0;
+    transform: scale(-1, -1);
+}
+
+.hero__content,
+.hero__visual {
+    position: relative;
+    z-index: 1;
+}
+
+.hero h1 {
+    font-size: var(--text-hero);
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.eyebrow {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-style: italic;
+    letter-spacing: 0.01em;
+    color: var(--color-secondary);
+}
+
+.hero .eyebrow {
+    color: var(--color-secondary);
+}
+
+.hero__lead {
+    max-width: 46ch;
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+}
+
+.hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-3);
+}
+
+.hero__visual {
+    display: grid;
+    place-items: center;
+}
+
+.hero__logo-frame {
+    position: relative;
+    width: min(100%, 19rem);
+    aspect-ratio: 1.05 / 1;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    box-shadow: var(--shadow-md), var(--shadow-glow);
+}
+
+.hero__logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 245%;
+    max-width: none;
+    height: auto;
+    transform: translate(-50.5%, -42.1%);
+    filter: brightness(1.02) contrast(1.22);
+    mix-blend-mode: lighten;
+    pointer-events: none;
+}
+
+/* ---- Home banner (invitados) ---- */
+
+/* Sin sesión la portada es solo el video: que llegue pegado al footer */
+.site-main:has(> .home-banner) {
+    padding-block: 0;
+}
+
+body:has(.home-banner) .site-footer {
+    margin-top: 0;
+}
+
+.home-banner {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    min-height: calc(100dvh - var(--header-height));
+    overflow: hidden;
+    background: var(--color-primary);
+    isolation: isolate;
+}
+
+.home-banner__video {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.home-banner__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(180deg, var(--color-banner-shade) 0%, var(--color-banner-shade) 50%, var(--color-banner-bottom) 100%);
+}
+
+/* Marco de ramas doradas en las cuatro esquinas: un solo SVG volteado */
+.home-banner__frame {
+    position: absolute;
+    inset: clamp(0.75rem, 2.5vw, 2rem);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.home-banner__corner {
+    position: absolute;
+    width: clamp(7rem, 17vw, 15rem);
+    aspect-ratio: 1;
+    background: var(--image-marco) no-repeat center / contain;
+    filter: drop-shadow(0 0 6px var(--color-candle-wash));
+    /* Se revela desde el rincón hacia afuera, como tinta que avanza */
+    animation: booker-trazar 2.4s var(--ease-out) 0.4s both;
+}
+
+.home-banner__corner--top-left {
+    top: 0;
+    left: 0;
+}
+
+.home-banner__corner--top-right {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+}
+
+.home-banner__corner--bottom-left {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+}
+
+.home-banner__corner--bottom-right {
+    right: 0;
+    bottom: 0;
+    transform: scale(-1, -1);
+}
+
+.home-banner__content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: 0.85rem;
+    max-width: 46rem;
+    padding: clamp(2rem, 6vw, 4rem) var(--container-pad);
+    text-align: center;
+}
+
+.home-banner__title {
+    color: var(--color-text);
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-shadow: 0 4px 24px var(--color-backdrop);
+}
+
+/* Frase en cursiva, como la dedicatoria de un libro */
+.home-banner__lead {
+    max-width: 40ch;
+    color: var(--color-secondary-700);
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-style: italic;
+    text-shadow: 0 2px 12px var(--color-backdrop);
+}
+
+.home-banner__cta {
+    margin-top: 0.85rem;
+    padding: 0.9rem 1.6rem;
+    font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-banner__video {
+        display: none;
+    }
+}
+
+/* ---- Auth (Login) ---- */
+
+.auth {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: stretch;
+    max-width: 960px;
+    margin-inline: auto;
+}
+
+.auth__panel {
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+.auth__lead {
+    margin-top: 0.75rem;
+    margin-bottom: var(--space-4);
+    color: var(--color-text-muted);
+}
+
+.auth form {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.auth form button[type="submit"] {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.auth__panel [role="alert"],
+.auth__panel [role="status"] {
+    margin-top: 1rem;
+}
+
+.auth__aside {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-4);
+    overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    background:
+        radial-gradient(22rem 18rem at 80% 100%, var(--color-candle-wash), transparent 70%),
+        var(--color-primary);
+    box-shadow: var(--shadow-md);
+}
+
+/* Ramas que entran desde la esquina inferior derecha del panel */
+.auth__aside::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 70%;
+    aspect-ratio: 1;
+    background: var(--image-ramas) no-repeat center / contain;
+    transform: scaleX(-1);
+    pointer-events: none;
+}
+
+/* Sin z-index a propósito: así el logo puede fundirse con el fondo del panel
+   y el contenido igual se pinta encima de las ramas (::before va primero) */
+.auth__aside > * {
+    position: relative;
+}
+
+.auth__aside .eyebrow {
+    color: var(--color-secondary);
+}
+
+.auth__aside h2 {
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.auth__aside p {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.auth__features {
+    display: grid;
+    gap: 1rem;
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.auth__features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--color-text);
+}
+
+.auth__features svg {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    color: var(--color-secondary);
+}
+
+/* ---- Footer ---- */
+
+.site-footer {
+    position: relative;
+    z-index: 1;
+    margin-top: var(--space-8);
+    color: var(--color-text-muted);
+    background: var(--color-primary);
+}
+
+/* Filete superior que se apaga hacia los bordes */
+.site-footer::before {
+    content: "";
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-border-strong), transparent);
+}
+
+.site-footer p:last-child {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-style: italic;
+}
+
+.site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 1.5rem;
+    font-size: 0.8125rem;
+}
+
+.site-footer strong {
+    color: var(--color-text);
+}
+
+.site-footer p {
+    max-width: none;
+}
+
+/* ---- Botón del manual de usuario ---- */
+
+.help-button {
+    position: fixed;
+    right: clamp(1rem, 2.5vw, 1.75rem);
+    bottom: clamp(1rem, 2.5vw, 1.75rem);
+    z-index: var(--z-overlay);
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    height: 3.25rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--color-warning-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    color: var(--color-secondary);
+    text-decoration: none;
+    box-shadow: var(--shadow-md), var(--shadow-glow);
+    transition:
+        gap var(--duration-base) var(--ease-out),
+        border-color var(--duration-base) var(--ease-out),
+        color var(--duration-base) var(--ease-out);
+}
+
+.help-button__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+}
+
+/* El texto queda oculto hasta pasar el mouse o enfocar con el teclado */
+.help-button__label {
+    max-width: 0;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-style: italic;
+    white-space: nowrap;
+    opacity: 0;
+    transition:
+        max-width var(--duration-slow) var(--ease-out),
+        opacity var(--duration-base) var(--ease-out);
+}
+
+.help-button:hover,
+.help-button:focus-visible {
+    gap: 0.6rem;
+    border-color: var(--color-secondary);
+    color: var(--color-secondary-700);
+    animation: booker-saltar 0.6s var(--ease-out);
+}
+
+.help-button:hover .help-button__label,
+.help-button:focus-visible .help-button__label {
+    max-width: 12rem;
+    opacity: 1;
+}
+
+/* En el propio manual el botón sobra */
+body:has(.manual) .help-button {
+    display: none;
+}
+
+/* ---- Ambiente: ramas en las esquinas de la ventana ----
+   Quedan detrás del contenido (main y footer tienen z-index 1),
+   así nunca tapan tablas ni formularios. */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    width: clamp(14rem, 24vw, 22rem);
+    aspect-ratio: 1;
+    background: var(--image-ramas) no-repeat center / contain;
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+body::before {
+    left: 0;
+    bottom: 0;
+}
+
+body::after {
+    right: 0;
+    top: var(--header-height);
+    transform: scale(-1, -1);
+}
+
+/* En la portada con video las ramas sobran: el video ya es el bosque */
+body:has(.home-banner)::before,
+body:has(.home-banner)::after {
+    display: none;
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 900px) {
+    body::before,
+    body::after {
+        display: none;
+    }
+
+    .site-header__inner {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding-block: 0.75rem;
+    }
+
+    .main-nav {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        padding-bottom: 0.25rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .main-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .header-actions {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 860px) {
+    .hero,
+    .auth {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero__visual,
+    .auth__aside {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .brand-logo {
+        width: 9.25rem;
+    }
+
+    .user-chip {
+        display: none;
+    }
+
+    .site-footer__inner {
+        justify-content: center;
+        text-align: center;
+    }
+}
