@@ -29,9 +29,11 @@ body {
     line-height: var(--leading-normal);
     color: var(--color-text);
     background-color: var(--color-accent);
+    /* Grano de papel + luz de vela arriba al centro + bordes que se apagan */
     background-image:
-        radial-gradient(60rem 40rem at 110% -10%, var(--color-petrol-wash), transparent 60%),
-        radial-gradient(50rem 36rem at -10% 0%, var(--color-gold-wash), transparent 55%);
+        var(--image-grano),
+        radial-gradient(70rem 40rem at 50% -8%, var(--color-candle-wash), transparent 60%),
+        radial-gradient(ellipse at 50% 50%, transparent 55%, var(--color-primary) 100%);
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -49,7 +51,8 @@ h1,
 h2,
 h3,
 h4 {
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-weight: 600;
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-tight);
     color: var(--color-text);
@@ -66,7 +69,6 @@ h2 {
 
 h3 {
     font-size: var(--text-h3);
-    font-weight: 600;
 }
 
 p {
@@ -77,7 +79,7 @@ p {
 a {
     color: var(--color-secondary);
     text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
+    text-underline-offset: 0.2em;
 }
 
 a:hover {
@@ -99,13 +101,13 @@ button {
 }
 
 :focus-visible {
-    outline: 2px solid var(--color-tertiary);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
 }
 
 ::selection {
-    background: var(--color-secondary);
-    color: var(--color-on-action);
+    background: var(--color-candle-wash);
+    color: var(--color-secondary-700);
 }
 
 code,
@@ -168,13 +170,13 @@ pre {
 
 *::-webkit-scrollbar-thumb {
     background: var(--color-border-strong);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-md);
     border: 2px solid transparent;
     background-clip: content-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-    background: var(--color-neutral);
+    background: var(--color-secondary);
     background-clip: content-box;
 }
 

@@ -1,17 +1,28 @@
 /* ==========================================================================
    Booker · Motion
-   Animaciones discretas: solo transform y opacity.
+   Un solo momento: el contenido "se enciende" como una vela al entrar.
    ========================================================================== */
 
-@keyframes booker-fade-up {
+@keyframes booker-encender {
     from {
         opacity: 0;
-        transform: translateY(16px);
+        filter: brightness(0.4);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0);
+        filter: brightness(1);
+    }
+}
+
+/* Marco dorado de la portada: aparece desde la esquina */
+@keyframes booker-trazar {
+    from {
+        clip-path: circle(0% at 0 0);
+    }
+
+    to {
+        clip-path: circle(150% at 0 0);
     }
 }
 
@@ -25,6 +36,24 @@
     }
 }
 
+/* Llama de las velas en las fichas de préstamo */
+@keyframes booker-llama {
+    0% {
+        transform: scale(1, 1) rotate(-2deg);
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: scale(0.92, 1.08) rotate(1deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1.04, 0.95) rotate(2deg);
+        opacity: 0.85;
+    }
+}
+
 @keyframes booker-shimmer {
     from {
         background-position: 200% 0;
@@ -35,19 +64,8 @@
     }
 }
 
-@keyframes booker-bounce {
-    0%,
-    100% {
-        transform: translate(-50%, 0);
-    }
-
-    50% {
-        transform: translate(-50%, 6px);
-    }
-}
-
 .site-main > * {
-    animation: booker-fade-up var(--duration-slow) var(--ease-out) both;
+    animation: booker-encender var(--duration-slow) var(--ease-out) both;
 }
 
 .site-main > *:nth-child(2) {
@@ -92,7 +110,9 @@
 
 @media (prefers-reduced-motion: reduce) {
     .site-main > *,
-    .table-wrap tbody tr {
+    .table-wrap tbody tr,
+    .loan-card__flame,
+    .home-banner__corner {
         animation: none;
     }
 }

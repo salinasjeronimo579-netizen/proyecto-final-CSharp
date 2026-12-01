@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Ramas de papel recortado para las esquinas, como en el video del inicio.
+         Dos capas: la de atrás un poco más clara y la de adelante casi negra. -->
+
+    <!-- Capa de atrás -->
+    <g stroke="#1E2523">
+        <path stroke-width="26" d="M-10 410 C 40 340 20 280 80 230 C 130 190 120 140 170 110" />
+        <path stroke-width="12" d="M80 230 C 120 230 150 250 190 240" />
+        <path stroke-width="10" d="M170 110 C 200 90 210 60 250 50" />
+        <path stroke-width="8" d="M120 160 C 90 130 60 130 40 110" />
+        <path stroke-width="6" d="M250 50 c 25 -5 40 10 32 28 c -6 12 -24 10 -22 -2" />
+        <path stroke-width="5" d="M190 240 c 30 -8 50 10 42 30 c -6 14 -26 12 -24 -2" />
+        <path stroke-width="4" d="M40 110 c -20 -15 -10 -40 10 -36 c 14 3 12 20 0 20" />
+    </g>
+    <g fill="#1E2523">
+        <path transform="translate(205 72) rotate(-30)" d="M0 0 c 6 -10 18 -10 22 0 c -6 8 -16 8 -22 0 z" />
+        <path transform="translate(150 246) rotate(20)" d="M0 0 c 6 -10 18 -10 22 0 c -6 8 -16 8 -22 0 z" />
+        <path transform="translate(70 128) rotate(-150)" d="M0 0 c 6 -10 18 -10 22 0 c -6 8 -16 8 -22 0 z" />
+    </g>
+
+    <!-- Capa de adelante -->
+    <g stroke="#070A09">
+        <path stroke-width="20" d="M-20 400 C 20 360 10 320 40 290 C 70 260 60 230 90 210" />
+        <path stroke-width="8" d="M40 290 C 80 295 110 320 150 310" />
+        <path stroke-width="6" d="M90 210 C 110 180 140 175 150 150" />
+        <path stroke-width="6" d="M60 250 C 30 240 20 215 0 205" />
+        <path stroke-width="4" d="M150 310 c 25 -6 38 14 26 28 c -9 9 -22 2 -18 -8" />
+        <path stroke-width="3.5" d="M150 150 c 6 -18 28 -20 32 -4 c 3 12 -10 18 -16 10" />
+    </g>
+    <g fill="#070A09">
+        <path transform="translate(112 316) rotate(10)" d="M0 0 c 6 -10 18 -10 22 0 c -6 8 -16 8 -22 0 z" />
+        <path transform="translate(118 182) rotate(-50)" d="M0 0 c 6 -10 18 -10 22 0 c -6 8 -16 8 -22 0 z" />
+        <path transform="translate(22 226) rotate(-160)" d="M0 0 c 6 -10 18 -10 22 0 c -6 8 -16 8 -22 0 z" />
+    </g>
+</svg>

@@ -12,8 +12,6 @@
     color: var(--color-text);
     background: var(--color-header);
     border-bottom: 1px solid var(--color-border);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
 }
 
 .site-header__inner {
@@ -72,28 +70,48 @@
 }
 
 .nav-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.85rem;
     color: var(--color-text-muted);
     font-size: 0.9375rem;
     font-weight: 500;
+    letter-spacing: 0.02em;
     text-decoration: none;
     white-space: nowrap;
-    transition: background var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out);
+    transition: color var(--duration-fast) var(--ease-out);
+}
+
+/* Línea de luz bajo el enlace: se enciende al pasar el mouse y en la página activa */
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.2rem;
+    height: 1px;
+    background: var(--color-secondary);
+    transform: scaleX(0);
+    transition: transform var(--duration-base) var(--ease-out);
 }
 
 .nav-link:hover {
     color: var(--color-text);
-    background: var(--color-petrol-wash);
+}
+
+.nav-link:hover::after {
+    transform: scaleX(1);
+    opacity: 0.5;
 }
 
 .nav-link.active {
-    color: var(--color-text);
-    background: var(--color-gold-soft);
-    box-shadow: inset 0 -2px 0 var(--color-tertiary);
+    color: var(--color-secondary);
+}
+
+.nav-link.active::after {
+    transform: scaleX(1);
+    opacity: 1;
 }
 
 .header-actions {
@@ -108,12 +126,11 @@
     align-items: center;
     gap: 0.5rem;
     max-width: 12rem;
-    padding: 0.375rem 0.75rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-petrol-wash);
-    color: var(--color-text);
-    font-size: 0.8125rem;
-    font-weight: 500;
+    padding: 0.375rem 0.25rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-style: italic;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -121,11 +138,11 @@
 
 .user-chip::before {
     content: "";
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.45rem;
+    height: 0.45rem;
     border-radius: 50%;
-    background: var(--color-success);
-    box-shadow: 0 0 0 3px var(--color-success-bg);
+    background: var(--color-secondary);
+    box-shadow: 0 0 10px 2px var(--color-candle-wash);
     flex-shrink: 0;
 }
 
@@ -141,23 +158,36 @@
 /* ---- Main ---- */
 
 .site-main {
+    position: relative;
+    z-index: 1;
     flex: 1 0 auto;
-    padding-block: clamp(1.5rem, 4vw, 3rem) var(--space-8);
+    padding-block: clamp(2rem, 5vw, 3.5rem) var(--space-8);
 }
 
 .site-main > * + * {
     margin-top: var(--space-2);
 }
 
-.site-main > h1 {
+/* Título de página con un filete de luz debajo, como el de un libro */
+.site-main > h1,
+.auth__panel h1 {
     margin-top: 0;
     margin-bottom: var(--space-1);
-    padding-left: 0.9rem;
-    border-left: 4px solid var(--color-tertiary);
+}
+
+.site-main > h1::after,
+.page-header h1::after,
+.auth__panel h1::after {
+    content: "";
+    display: block;
+    width: 5rem;
+    height: 1px;
+    margin-top: 0.75rem;
+    background: linear-gradient(90deg, var(--color-secondary), transparent);
 }
 
 .site-main > h2 {
-    margin-top: var(--space-5);
+    margin-top: var(--space-6);
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--color-border);
 }
@@ -175,21 +205,37 @@
     gap: clamp(1.5rem, 4vw, 3rem);
     align-items: center;
     overflow: hidden;
-    padding: clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(2rem, 5vw, 4rem);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     color: var(--color-text);
-    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-700), var(--color-slate));
+    /* Claro de luz al fondo del bosque, como en el video */
+    background:
+        radial-gradient(28rem 20rem at 72% 70%, var(--color-candle-wash), transparent 70%),
+        var(--color-primary);
     box-shadow: var(--shadow-md);
 }
 
-.hero::before {
+/* Ramas recortadas en las dos esquinas del hero */
+.hero::before,
+.hero::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(24rem 18rem at 88% 8%, var(--color-gold-wash), transparent 65%),
-        radial-gradient(20rem 16rem at 8% 100%, var(--color-gold-wash), transparent 60%);
+    width: clamp(10rem, 22vw, 16rem);
+    aspect-ratio: 1;
+    background: var(--image-ramas) no-repeat center / contain;
     pointer-events: none;
+}
+
+.hero::before {
+    left: 0;
+    bottom: 0;
+}
+
+.hero::after {
+    right: 0;
+    top: 0;
+    transform: scale(-1, -1);
 }
 
 .hero__content,
@@ -200,15 +246,16 @@
 
 .hero h1 {
     font-size: var(--text-hero);
+    font-weight: 500;
     color: var(--color-text);
 }
 
 .eyebrow {
-    margin-bottom: 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-style: italic;
+    letter-spacing: 0.01em;
     color: var(--color-secondary);
 }
 
@@ -241,8 +288,8 @@
     overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: rgba(21, 25, 24, 0.78);
-    box-shadow: var(--shadow-md);
+    background: var(--color-primary);
+    box-shadow: var(--shadow-md), var(--shadow-glow);
 }
 
 .hero__logo {
@@ -260,8 +307,13 @@
 
 /* ---- Home banner (invitados) ---- */
 
+/* Sin sesión la portada es solo el video: que llegue pegado al footer */
 .site-main:has(> .home-banner) {
-    padding-top: 0;
+    padding-block: 0;
+}
+
+body:has(.home-banner) .site-footer {
+    margin-top: 0;
 }
 
 .home-banner {
@@ -295,6 +347,47 @@
         linear-gradient(180deg, var(--color-banner-shade) 0%, var(--color-banner-shade) 50%, var(--color-banner-bottom) 100%);
 }
 
+/* Marco de ramas doradas en las cuatro esquinas: un solo SVG volteado */
+.home-banner__frame {
+    position: absolute;
+    inset: clamp(0.75rem, 2.5vw, 2rem);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.home-banner__corner {
+    position: absolute;
+    width: clamp(7rem, 17vw, 15rem);
+    aspect-ratio: 1;
+    background: var(--image-marco) no-repeat center / contain;
+    filter: drop-shadow(0 0 6px var(--color-candle-wash));
+    /* Se revela desde el rincón hacia afuera, como tinta que avanza */
+    animation: booker-trazar 2.4s var(--ease-out) 0.4s both;
+}
+
+.home-banner__corner--top-left {
+    top: 0;
+    left: 0;
+}
+
+.home-banner__corner--top-right {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+}
+
+.home-banner__corner--bottom-left {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+}
+
+.home-banner__corner--bottom-right {
+    right: 0;
+    bottom: 0;
+    transform: scale(-1, -1);
+}
+
 .home-banner__content {
     position: relative;
     z-index: 1;
@@ -306,56 +399,28 @@
     text-align: center;
 }
 
-.home-banner__eyebrow {
-    margin-bottom: 0;
-    color: var(--color-neutral);
-    text-shadow: 0 2px 12px var(--color-backdrop);
-}
-
 .home-banner__title {
     color: var(--color-text);
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    font-weight: 500;
+    letter-spacing: 0.02em;
     text-shadow: 0 4px 24px var(--color-backdrop);
 }
 
+/* Frase en cursiva, como la dedicatoria de un libro */
 .home-banner__lead {
     max-width: 40ch;
-    color: var(--color-text);
-    font-size: clamp(1rem, 1.6vw, 1.125rem);
+    color: var(--color-secondary-700);
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-style: italic;
+    text-shadow: 0 2px 12px var(--color-backdrop);
 }
 
 .home-banner__cta {
     margin-top: 0.85rem;
     padding: 0.9rem 1.6rem;
     font-size: 1rem;
-}
-
-.home-banner__scroll {
-    position: absolute;
-    bottom: 1.25rem;
-    left: 50%;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 50%;
-    color: var(--color-text);
-    background: var(--color-petrol-wash);
-    transform: translateX(-50%);
-    animation: booker-bounce 2.4s var(--ease-out) infinite;
-    transition: background var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
-}
-
-.home-banner__scroll:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-}
-
-.home-banner__scroll svg {
-    width: 1.1rem;
-    height: 1.1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -376,16 +441,11 @@
 }
 
 .auth__panel {
-    padding: clamp(1.5rem, 4vw, 2.5rem);
+    padding: clamp(1.5rem, 4vw, 2.75rem);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-md);
-}
-
-.auth__panel h1 {
-    padding-left: 0.9rem;
-    border-left: 4px solid var(--color-tertiary);
 }
 
 .auth__lead {
@@ -419,23 +479,32 @@
     gap: var(--space-4);
     overflow: hidden;
     padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     color: var(--color-text);
-    background: linear-gradient(160deg, var(--color-primary), var(--color-primary-700), var(--color-slate));
+    background:
+        radial-gradient(22rem 18rem at 80% 100%, var(--color-candle-wash), transparent 70%),
+        var(--color-primary);
     box-shadow: var(--shadow-md);
 }
 
+/* Ramas que entran desde la esquina inferior derecha del panel */
 .auth__aside::before {
     content: "";
     position: absolute;
-    inset: 0;
-    background: radial-gradient(20rem 16rem at 90% 0%, var(--color-gold-wash), transparent 65%);
+    right: 0;
+    bottom: 0;
+    width: 70%;
+    aspect-ratio: 1;
+    background: var(--image-ramas) no-repeat center / contain;
+    transform: scaleX(-1);
     pointer-events: none;
 }
 
+/* Sin z-index a propósito: así el logo puede fundirse con el fondo del panel
+   y el contenido igual se pinta encima de las ramas (::before va primero) */
 .auth__aside > * {
     position: relative;
-    z-index: 1;
 }
 
 .auth__aside .eyebrow {
@@ -443,7 +512,8 @@
 }
 
 .auth__aside h2 {
-    font-size: 1.5rem;
+    font-size: 2rem;
+    font-weight: 500;
     color: var(--color-text);
 }
 
@@ -477,10 +547,25 @@
 /* ---- Footer ---- */
 
 .site-footer {
+    position: relative;
+    z-index: 1;
     margin-top: var(--space-8);
     color: var(--color-text-muted);
     background: var(--color-primary);
-    border-top: 1px solid var(--color-border);
+}
+
+/* Filete superior que se apaga hacia los bordes */
+.site-footer::before {
+    content: "";
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-border-strong), transparent);
+}
+
+.site-footer p:last-child {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-style: italic;
 }
 
 .site-footer__inner {
@@ -501,9 +586,47 @@
     max-width: none;
 }
 
+/* ---- Ambiente: ramas en las esquinas de la ventana ----
+   Quedan detrás del contenido (main y footer tienen z-index 1),
+   así nunca tapan tablas ni formularios. */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    width: clamp(14rem, 24vw, 22rem);
+    aspect-ratio: 1;
+    background: var(--image-ramas) no-repeat center / contain;
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+body::before {
+    left: 0;
+    bottom: 0;
+}
+
+body::after {
+    right: 0;
+    top: var(--header-height);
+    transform: scale(-1, -1);
+}
+
+/* En la portada con video las ramas sobran: el video ya es el bosque */
+body:has(.home-banner)::before,
+body:has(.home-banner)::after {
+    display: none;
+}
+
 /* ---- Responsive ---- */
 
 @media (max-width: 900px) {
+    body::before,
+    body::after {
+        display: none;
+    }
+
     .site-header__inner {
         flex-wrap: wrap;
         gap: 0.75rem;
