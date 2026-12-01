@@ -586,6 +586,69 @@ body:has(.home-banner) .site-footer {
     max-width: none;
 }
 
+/* ---- Botón del manual de usuario ---- */
+
+.help-button {
+    position: fixed;
+    right: clamp(1rem, 2.5vw, 1.75rem);
+    bottom: clamp(1rem, 2.5vw, 1.75rem);
+    z-index: var(--z-overlay);
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    height: 3.25rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--color-warning-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    color: var(--color-secondary);
+    text-decoration: none;
+    box-shadow: var(--shadow-md), var(--shadow-glow);
+    transition:
+        gap var(--duration-base) var(--ease-out),
+        border-color var(--duration-base) var(--ease-out),
+        color var(--duration-base) var(--ease-out);
+}
+
+.help-button__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+}
+
+/* El texto queda oculto hasta pasar el mouse o enfocar con el teclado */
+.help-button__label {
+    max-width: 0;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-style: italic;
+    white-space: nowrap;
+    opacity: 0;
+    transition:
+        max-width var(--duration-slow) var(--ease-out),
+        opacity var(--duration-base) var(--ease-out);
+}
+
+.help-button:hover,
+.help-button:focus-visible {
+    gap: 0.6rem;
+    border-color: var(--color-secondary);
+    color: var(--color-secondary-700);
+    animation: booker-saltar 0.6s var(--ease-out);
+}
+
+.help-button:hover .help-button__label,
+.help-button:focus-visible .help-button__label {
+    max-width: 12rem;
+    opacity: 1;
+}
+
+/* En el propio manual el botón sobra */
+body:has(.manual) .help-button {
+    display: none;
+}
+
 /* ---- Ambiente: ramas en las esquinas de la ventana ----
    Quedan detrás del contenido (main y footer tienen z-index 1),
    así nunca tapan tablas ni formularios. */
