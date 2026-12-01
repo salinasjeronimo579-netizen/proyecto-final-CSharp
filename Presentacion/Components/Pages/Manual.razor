@@ -1,0 +1,378 @@
+@page "/manual"
+
+@* Página pública: se puede leer sin iniciar sesión (por ejemplo, si el usuario quedó bloqueado). *@
+
+<PageTitle>Manual de usuario - Booker</PageTitle>
+
+<header class="page-header manual__header">
+    <div>
+        <h1>Manual de usuario</h1>
+        <p class="manual__lead">Cómo usar Booker en el día a día de la biblioteca: desde iniciar sesión hasta registrar préstamos y devoluciones.</p>
+    </div>
+</header>
+
+<div class="manual">
+
+    @* ---- Índice: queda fijo al bajar por el manual ---- *@
+    <nav class="manual__index" aria-label="Contenido del manual">
+        <p class="manual__index-title">Contenido</p>
+        <ol>
+            <li><a href="/manual#entrar">Entrar y salir</a></li>
+            <li><a href="/manual#navegacion">Navegación y permisos</a></li>
+            <li><a href="/manual#catalogo">Consultar el catálogo</a></li>
+            <li><a href="/manual#inventario">Inventario de libros</a></li>
+            <li><a href="/manual#categorias">Categorías</a></li>
+            <li><a href="/manual#prestamos">Préstamos y devoluciones</a></li>
+            <li><a href="/manual#lectores">Lectores</a></li>
+            <li><a href="/manual#usuarios">Usuarios del sistema</a></li>
+            <li><a href="/manual#mensajes">Mensajes frecuentes</a></li>
+        </ol>
+    </nav>
+
+    <div class="manual__content">
+
+        @* ---- 1. Entrar y salir ---- *@
+        <section id="entrar" class="manual-section">
+            <h2>Entrar y salir</h2>
+            <p>Booker es un sistema interno: solo lo usan el personal administrativo y los bibliotecarios. Los lectores no tienen cuenta.</p>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/01-portada.jpg" alt="Portada de Booker con el título, la frase «Gestiona todo un mundo, en un solo lugar» y el botón Iniciar sesión." loading="lazy" />
+                <figcaption>La portada. El botón «Iniciar sesión» lleva al formulario de acceso.</figcaption>
+            </figure>
+
+            <h3>Iniciar sesión</h3>
+            <ol class="manual-steps">
+                <li>En la portada, pulsa <strong>Iniciar sesión</strong> (en el centro o en la esquina superior derecha).</li>
+                <li>Escribe tu <strong>usuario</strong> y tu <strong>contraseña</strong>.</li>
+                <li>Pulsa <strong>Iniciar sesión</strong>. Entrarás al inicio, con el catálogo de libros.</li>
+            </ol>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/02-login.jpg" alt="Formulario de inicio de sesión con los campos Usuario y Contraseña." loading="lazy" />
+                <figcaption>Formulario de inicio de sesión.</figcaption>
+            </figure>
+
+            <aside class="manual-note">
+                <p class="manual-note__title">Bloqueo por intentos fallidos</p>
+                <p>Si escribes mal la contraseña, el sistema te indica cuántos intentos te quedan. Al <strong>tercer intento fallido</strong>, el acceso a ese usuario se bloquea durante <strong>5 minutos</strong>. Espera ese tiempo y vuelve a intentarlo. Si no recuerdas la contraseña, pide a un administrador que te asigne una nueva.</p>
+            </aside>
+
+            <figure class="manual-figure manual-figure--small">
+                <img src="/media/manual/03-login-bloqueado.jpg" alt="Mensaje: Alcanzaste los 3 intentos fallidos. Tu acceso está bloqueado durante 5 minutos." loading="lazy" />
+                <figcaption>Mensaje que aparece al tercer intento fallido.</figcaption>
+            </figure>
+
+            <h3>Duración de la sesión y cierre</h3>
+            <ul class="manual-list">
+                <li>La sesión dura <strong>2 horas</strong>. Después, el sistema te vuelve a pedir tus datos.</li>
+                <li>Si un administrador desactiva tu usuario o te cambia el rol o la contraseña, tu sesión deja de ser válida y tendrás que volver a iniciarla.</li>
+                <li>Para salir, pulsa <strong>Cerrar sesión</strong> en la esquina superior derecha. Hazlo siempre si compartes el equipo.</li>
+            </ul>
+        </section>
+
+        @* ---- 2. Navegación y permisos ---- *@
+        <section id="navegacion" class="manual-section">
+            <h2>Navegación y permisos</h2>
+            <p>La barra superior muestra solo las secciones que tu rol puede usar. A la derecha aparece tu nombre de usuario y el botón para cerrar sesión.</p>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/14-menu-bibliotecario.jpg" alt="Barra superior de un bibliotecario con Inicio, Inventario, Préstamos y Nuevo lector." loading="lazy" />
+                <figcaption>Barra superior de un bibliotecario.</figcaption>
+            </figure>
+
+            <div class="manual-table-wrap">
+                <table class="manual-table">
+                    <caption>Qué puede hacer cada rol</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Sección</th>
+                            <th scope="col">Administrador</th>
+                            <th scope="col">Bibliotecario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Inicio (catálogo)</th>
+                            <td>Sí</td>
+                            <td>Sí</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Inventario y Categorías</th>
+                            <td>Sí</td>
+                            <td>Sí</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Préstamos y devoluciones</th>
+                            <td>Sí</td>
+                            <td>Sí</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Registrar lector</th>
+                            <td>Sí</td>
+                            <td>Sí</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Usuarios, listado y edición de lectores</th>
+                            <td>Sí</td>
+                            <td>No</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>Si abres una dirección a la que tu rol no tiene acceso, el sistema no te deja entrar y muestra «Página no encontrada».</p>
+            <p>El botón del libro abierto, en la esquina inferior derecha, abre este manual desde cualquier pantalla.</p>
+        </section>
+
+        @* ---- 3. Catálogo ---- *@
+        <section id="catalogo" class="manual-section">
+            <h2>Consultar el catálogo</h2>
+            <p>Al iniciar sesión llegas al <strong>Inicio</strong>, donde está el catálogo con todos los libros activos. Cada libro muestra su portada, título, autor, categoría y un sello con los ejemplares disponibles.</p>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/04-catalogo.jpg" alt="Catálogo con el buscador por título, el filtro de categoría y las portadas de los libros." loading="lazy" />
+                <figcaption>Catálogo con el buscador y las portadas de los libros.</figcaption>
+            </figure>
+
+            <ol class="manual-steps">
+                <li>Escribe parte del título en <strong>Título del libro</strong>, elige una <strong>Categoría</strong> o ambas cosas.</li>
+                <li>Pulsa <strong>Buscar</strong>. Arriba a la derecha verás cuántos libros coinciden.</li>
+                <li>Para volver a ver todos, borra el texto, elige «Todas las categorías» y pulsa <strong>Buscar</strong>.</li>
+            </ol>
+            <p>Los libros sin ejemplares disponibles muestran el sello <strong>Agotado</strong> y su portada aparece en penumbra.</p>
+        </section>
+
+        @* ---- 4. Inventario ---- *@
+        <section id="inventario" class="manual-section">
+            <h2>Inventario de libros</h2>
+            <p>En <strong>Inventario</strong> cada libro aparece en una fila, como en un estante. Los <strong>lomos</strong> de la derecha representan los ejemplares: los iluminados están en el estante y los que están en sombra están prestados. Debajo de los lomos se indica el número exacto.</p>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/05-inventario.jpg" alt="Inventario con los filtros de categoría y los libros con sus lomos de ejemplares disponibles." loading="lazy" />
+                <figcaption>Inventario: filtros por categoría arriba y un lomo por ejemplar.</figcaption>
+            </figure>
+
+            <h3>Añadir un libro</h3>
+            <ol class="manual-steps">
+                <li>Pulsa <strong>Añadir libro</strong>.</li>
+                <li>Elige la <strong>Categoría</strong> y completa <strong>ISBN</strong>, <strong>Título</strong>, <strong>Autor</strong> y <strong>Cantidad de ejemplares</strong>. La <strong>URL de portada</strong> es opcional: si la dejas vacía, se muestra una portada genérica.</li>
+                <li>Pulsa <strong>Registrar libro</strong>.</li>
+            </ol>
+            <p>Si la categoría que necesitas no aparece, créala primero en <a href="/manual#categorias">Categorías</a> y pulsa <strong>Actualizar categorías</strong> en el formulario.</p>
+
+            <h3>Editar un libro o ajustar su stock</h3>
+            <ol class="manual-steps">
+                <li>En la fila del libro, pulsa <strong>Editar / ajustar stock</strong>.</li>
+                <li>Cambia los datos necesarios. En <strong>Cantidad de ejemplares</strong> va el total de ejemplares que tiene la biblioteca.</li>
+                <li>Pulsa <strong>Guardar cambios</strong>.</li>
+            </ol>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/06-editar-libro.jpg" alt="Formulario de edición de un libro con categoría, ISBN, título, autor, URL de portada y cantidad de ejemplares." loading="lazy" />
+                <figcaption>Formulario de edición de un libro.</figcaption>
+            </figure>
+
+            <aside class="manual-note">
+                <p class="manual-note__title">El total no puede ser menor que los prestados</p>
+                <p>Si un libro tiene 2 ejemplares prestados, no puedes dejar su cantidad total en 1. Primero se deben registrar las devoluciones.</p>
+            </aside>
+
+            <h3>Retirar y reactivar un libro</h3>
+            <ul class="manual-list">
+                <li><strong>Eliminar</strong> retira el libro del catálogo, pero conserva su historial de préstamos. El sistema pide confirmación antes de hacerlo.</li>
+                <li>No se puede retirar un libro que tenga préstamos sin devolver.</li>
+                <li>Para ver los libros retirados, marca <strong>Mostrar también libros retirados</strong>. Aparecen en penumbra con el sello «Retirado» y el botón <strong>Reactivar</strong>.</li>
+            </ul>
+        </section>
+
+        @* ---- 5. Categorías ---- *@
+        <section id="categorias" class="manual-section">
+            <h2>Categorías</h2>
+            <p>Se abren desde Inventario con el enlace <strong>Administrar categorías</strong>. Se muestran como el índice de un libro: el nombre, la descripción y, a la derecha, cuántos libros activos tiene cada una.</p>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/07-categorias.jpg" alt="Índice de categorías con la cantidad de libros y el formulario de nueva categoría a la derecha." loading="lazy" />
+                <figcaption>Categorías y formulario para crearlas o editarlas.</figcaption>
+            </figure>
+
+            <ul class="manual-list">
+                <li><strong>Crear:</strong> completa <strong>Nombre</strong> y, si quieres, <strong>Descripción</strong> en el formulario de la derecha, y pulsa <strong>Guardar categoría</strong>.</li>
+                <li><strong>Editar:</strong> pulsa <strong>Editar</strong> en la categoría. Se resalta en dorado y sus datos pasan al formulario. Pulsa <strong>Cancelar edición</strong> si te arrepientes.</li>
+                <li><strong>Desactivar o activar:</strong> las categorías inactivas no se ofrecen al registrar libros nuevos, pero los libros que ya las usan no cambian.</li>
+            </ul>
+        </section>
+
+        @* ---- 6. Préstamos ---- *@
+        <section id="prestamos" class="manual-section">
+            <h2>Préstamos y devoluciones</h2>
+            <p>En <strong>Préstamos</strong> están, a la izquierda, las fichas de los préstamos y, a la derecha, el formulario para registrar uno nuevo.</p>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/08-prestamos.jpg" alt="Pantalla de préstamos con las fichas agrupadas y el formulario Registrar préstamo." loading="lazy" />
+                <figcaption>Fichas de préstamo y formulario de registro.</figcaption>
+            </figure>
+
+            <h3>Registrar un préstamo</h3>
+            <ol class="manual-steps">
+                <li>En <strong>Lector activo</strong>, elige al lector. Solo aparecen los lectores activos.</li>
+                <li>En <strong>Libro disponible</strong>, elige el libro. Solo aparecen los que tienen ejemplares disponibles.</li>
+                <li>Indica los <strong>Días de préstamo</strong> (7 por defecto) y, si hace falta, unas <strong>Observaciones</strong>.</li>
+                <li>Pulsa <strong>Registrar préstamo</strong>. El libro queda con un ejemplar disponible menos.</li>
+            </ol>
+
+            <aside class="manual-note">
+                <p class="manual-note__title">Cuándo no se puede prestar</p>
+                <p>El sistema rechaza el préstamo si el lector ya tiene <strong>3 préstamos pendientes</strong>, si tiene algún <strong>préstamo vencido</strong> sin devolver o si ya tiene <strong>un ejemplar del mismo libro</strong>. El mensaje indica el motivo exacto.</p>
+            </aside>
+
+            <h3>Cómo leer una ficha</h3>
+            <figure class="manual-figure manual-figure--small">
+                <img src="/media/manual/09-ficha-prestamo.jpg" alt="Ficha de préstamo con la vela, el libro, el lector, los días restantes y el botón Devolver." loading="lazy" />
+                <figcaption>Una ficha de préstamo.</figcaption>
+            </figure>
+            <ul class="manual-list">
+                <li><strong>La vela</strong> se consume a medida que se acerca la fecha de vencimiento. Una vela corta significa que queda poco tiempo.</li>
+                <li><strong>El número grande</strong> indica los días restantes, «Hoy» si vence hoy o los días de retraso.</li>
+                <li>Debajo están las fechas de préstamo y de vencimiento.</li>
+                <li>Las fichas se agrupan en <strong>Vencidos</strong> (en rojo), <strong>Vencen esta semana</strong> y <strong>Al día</strong>. Atiende primero los vencidos.</li>
+            </ul>
+
+            <h3>Registrar una devolución</h3>
+            <ol class="manual-steps">
+                <li>En la ficha del préstamo, pulsa <strong>Devolver</strong>.</li>
+                <li>Dentro de la misma ficha aparece la confirmación. Puedes escribir observaciones; si lo dejas vacío, se conservan las que tenía el préstamo.</li>
+                <li>Pulsa <strong>Confirmar devolución</strong>. El libro recupera el ejemplar disponible.</li>
+            </ol>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/10-devolucion.jpg" alt="Ficha de préstamo con el formulario de confirmación de devolución abierto." loading="lazy" />
+                <figcaption>Confirmación de devolución dentro de la ficha.</figcaption>
+            </figure>
+
+            <p>Para ver los préstamos ya devueltos, marca <strong>Incluir devueltos (historial)</strong> en la parte superior. Aparecen al final, con la vela apagada.</p>
+        </section>
+
+        @* ---- 7. Lectores ---- *@
+        <section id="lectores" class="manual-section">
+            <h2>Lectores</h2>
+            <p>Los lectores son las personas que piden libros prestados.</p>
+
+            <h3>Registrar un lector</h3>
+            <ol class="manual-steps">
+                <li>El bibliotecario pulsa <strong>Nuevo lector</strong> en la barra superior. El administrador lo hace desde <strong>Usuarios</strong>, con el botón <strong>Nuevo lector</strong>.</li>
+                <li>Completa <strong>Documento</strong>, <strong>Nombres</strong>, <strong>Apellidos</strong> y <strong>Correo</strong>. El <strong>Teléfono</strong> es opcional.</li>
+                <li>Pulsa <strong>Registrar lector</strong>. Queda en estado <strong>Activo</strong>.</li>
+            </ol>
+            <p>El documento y el correo no se pueden repetir entre lectores.</p>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/13-registro-lector.jpg" alt="Formulario Registrar lector con documento, nombres, apellidos, correo y teléfono." loading="lazy" />
+                <figcaption>Formulario de registro de lectores.</figcaption>
+            </figure>
+
+            <h3>Editar un lector o cambiar su estado <span class="manual-badge">Solo Administrador</span></h3>
+            <p>En <strong>Usuarios</strong>, los lectores aparecen como carnés. Pulsa <strong>Gestionar</strong> en el carné para corregir sus datos o cambiar su estado:</p>
+            <ul class="manual-list">
+                <li><strong>Activo:</strong> puede pedir libros.</li>
+                <li><strong>Suspendido</strong> o <strong>Inactivo:</strong> no puede pedir libros. Su carné aparece en penumbra con el estado.</li>
+            </ul>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/12-lectores.jpg" alt="Carnés de los lectores con el monograma, el documento, el nombre, el correo y el botón Gestionar." loading="lazy" />
+                <figcaption>Lectores registrados.</figcaption>
+            </figure>
+        </section>
+
+        @* ---- 8. Usuarios ---- *@
+        <section id="usuarios" class="manual-section">
+            <h2>Usuarios del sistema <span class="manual-badge">Solo Administrador</span></h2>
+            <p>En <strong>Usuarios</strong> están las cuentas del personal, agrupadas en Administradores y Bibliotecarios. Cada una muestra un monograma con sus iniciales, el nombre y el usuario.</p>
+
+            <figure class="manual-figure">
+                <img src="/media/manual/11-usuarios.jpg" alt="Usuarios agrupados en Administradores y Bibliotecarios con el botón Gestionar." loading="lazy" />
+                <figcaption>Usuarios del sistema agrupados por rol.</figcaption>
+            </figure>
+
+            <h3>Crear un usuario</h3>
+            <ol class="manual-steps">
+                <li>Pulsa <strong>Nuevo usuario</strong>.</li>
+                <li>Completa el nombre completo, el <strong>nombre de usuario</strong> (no se puede repetir), la <strong>contraseña</strong> (mínimo 8 caracteres) y el <strong>rol</strong>.</li>
+                <li>Pulsa <strong>Registrar usuario</strong> y comunica la contraseña a la persona.</li>
+            </ol>
+
+            <h3>Gestionar un usuario</h3>
+            <p>Pulsa <strong>Gestionar</strong> en la cuenta. Allí puedes:</p>
+            <ul class="manual-list">
+                <li>Cambiar el <strong>nombre completo</strong> y el <strong>rol</strong> (Guardar datos).</li>
+                <li>Activar o desactivar el usuario (Guardar estado). Un usuario inactivo no puede iniciar sesión.</li>
+                <li>Asignar una <strong>nueva contraseña</strong> escribiéndola dos veces (Cambiar contraseña).</li>
+            </ul>
+            <p>Los cambios de rol, estado o contraseña cierran las sesiones abiertas de esa persona.</p>
+        </section>
+
+        @* ---- 9. Mensajes frecuentes ---- *@
+        <section id="mensajes" class="manual-section">
+            <h2>Mensajes frecuentes</h2>
+            <p>Qué significan los avisos más comunes y qué hacer en cada caso.</p>
+
+            <div class="manual-table-wrap">
+                <table class="manual-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mensaje</th>
+                            <th scope="col">Qué hacer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Usuario o contraseña incorrectos. Intentos restantes: …</td>
+                            <td>Revisa los datos, incluidas mayúsculas y minúsculas. Si tu usuario fue desactivado, también verás este mensaje: consulta a un administrador.</td>
+                        </tr>
+                        <tr>
+                            <td>Alcanzaste los 3 intentos fallidos…</td>
+                            <td>Espera 5 minutos y vuelve a intentarlo.</td>
+                        </tr>
+                        <tr>
+                            <td>No hay ejemplares disponibles de este libro.</td>
+                            <td>Todos los ejemplares están prestados. Revisa en Préstamos cuándo vence el más próximo.</td>
+                        </tr>
+                        <tr>
+                            <td>El lector no está activo (suspendido o inactivo).</td>
+                            <td>Un administrador debe cambiar su estado a Activo antes de prestarle.</td>
+                        </tr>
+                        <tr>
+                            <td>El lector tiene préstamos vencidos sin devolver.</td>
+                            <td>Registra primero la devolución del préstamo vencido.</td>
+                        </tr>
+                        <tr>
+                            <td>El lector ya tiene 3 préstamos activos.</td>
+                            <td>Debe devolver un libro antes de pedir otro.</td>
+                        </tr>
+                        <tr>
+                            <td>El lector ya tiene un ejemplar activo de este libro.</td>
+                            <td>No se presta un segundo ejemplar del mismo libro a la misma persona.</td>
+                        </tr>
+                        <tr>
+                            <td>El stock total no puede ser menor a los ejemplares actualmente prestados.</td>
+                            <td>Registra las devoluciones o indica una cantidad mayor o igual a la de prestados.</td>
+                        </tr>
+                        <tr>
+                            <td>No se puede desactivar un libro con préstamos activos.</td>
+                            <td>Espera a que se devuelvan todos sus ejemplares para retirarlo.</td>
+                        </tr>
+                        <tr>
+                            <td>Ya existe un libro con ese ISBN / un lector con ese documento / un usuario con ese nombre.</td>
+                            <td>Ese dato ya está registrado. Búscalo y edítalo en lugar de crearlo de nuevo.</td>
+                        </tr>
+                        <tr>
+                            <td>Página no encontrada</td>
+                            <td>La dirección no existe o tu rol no tiene permiso para esa sección.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+</div>

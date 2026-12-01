@@ -26,6 +26,25 @@
     }
 }
 
+/* Botón del manual: un pequeño salto, como un libro que se asoma del estante */
+@keyframes booker-saltar {
+    0% {
+        transform: translateY(0);
+    }
+
+    35% {
+        transform: translateY(-10px);
+    }
+
+    65% {
+        transform: translateY(2px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
 @keyframes booker-fade-in {
     from {
         opacity: 0;
@@ -112,7 +131,8 @@
     .site-main > *,
     .table-wrap tbody tr,
     .loan-card__flame,
-    .home-banner__corner {
+    .home-banner__corner,
+    .help-button {
         animation: none;
     }
 }

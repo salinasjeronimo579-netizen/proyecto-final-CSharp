@@ -17,6 +17,7 @@ Proyecto final del programa Análisis y Desarrollo de Software (SENA, ficha 3412
 | Lectores | Registrar lectores y editar sus datos o su estado (Activo, Suspendido, Inactivo). |
 | Préstamos | Registrar préstamos y devoluciones. Los préstamos se agrupan en Vencidos, Vencen esta semana, Al día y Devueltos. |
 | Usuarios | Crear usuarios del sistema y cambiar su rol, estado o contraseña. |
+| Manual de usuario | Página pública `/manual` con la explicación de cada sección y capturas. Se abre desde el botón del libro abierto, en la esquina inferior derecha de todas las páginas. |
 
 ### Permisos por rol
 
@@ -130,6 +131,13 @@ dotnet run --project Presentacion/Presentacion.csproj --launch-profile http
 ```
 
 Abre http://localhost:5245 e inicia sesión con un usuario del paso anterior.
+
+## Manual de usuario
+
+El manual está dentro de la aplicación, en `/manual`, y no requiere iniciar sesión. Explica cómo entrar y salir, los permisos de cada rol, el catálogo, el inventario, las categorías, los préstamos y devoluciones, los lectores, los usuarios y los mensajes frecuentes.
+
+- Página: `Presentacion/Components/Pages/Manual.razor`
+- Capturas: `Presentacion/wwwroot/media/manual/`. Se tomaron con Playwright sobre la aplicación en marcha y con los datos del seeder. Si cambia la interfaz, hay que volver a tomarlas.
 
 ## Pruebas
 
