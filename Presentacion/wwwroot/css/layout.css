@@ -176,6 +176,7 @@
 }
 
 .site-main > h1::after,
+.page-header h1::after,
 .auth__panel h1::after {
     content: "";
     display: block;
