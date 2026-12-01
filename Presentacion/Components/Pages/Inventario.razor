@@ -180,58 +180,16 @@ else if (libros.Rows.Count > 0)
         return (12, (int)Math.Round(Math.Max(0, disponibles) * 12.0 / total));
     }
 
-    private void delegateEliminar(int id, string titulo)
+    private async Task EliminarPorId(string id, string titulo)
     {
-        // Mostrar sweetalert de confirmación
-        _ = js.InvokeVoidAsync("swal.fire", new object[] {
+        // Esperar la respuesta del usuario: solo se retira el libro si confirma
+        ConfirmacionSwal respuesta = await js.InvokeAsync<ConfirmacionSwal>("swal.fire", new object[] {
             new { title = "¿Estás seguro?", text = $"¿Eliminar \"{titulo}\" del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.", icon = "warning", showCancelButton = true, buttonsStyling = false, customClass = new { confirmButton = "btn btn-danger", cancelButton = "btn btn-secondary" }, confirmButtonText = "Sí, eliminar", cancelButtonText = "Cancelar" }
         });
 
-        // Proceed with deletion immediately (simple approach)
-        error = string.Empty;
-        mensaje = string.Empty;
-        try
-        {
-            bool eliminado = reglas.Cambiar_estado_libro(new CELibros { IdLibro = id, Activo = false });
-            if (eliminado)
-            {
-                Cargar_libros();
-                mensaje = "Libro eliminado del inventario. Se conservó su historial.";
-                // Show success sweetalert after deletion
-                _ = js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", "Libro eliminado del inventario. Se conservó su historial.", "success" });
-            }
-            else
-            {
-                error = "No se pudo eliminar el libro.";
-                _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
-            }
-        }
-        catch (ValidationException ex)
-        {
-            error = ex.Message;
-            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
-        }
-        catch (SqlException ex) when (ex.Number == 50033 || ex.Number == 50035)
-        {
-            error = ex.Message;
-            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "No se pudo eliminar el libro.");
-            error = "No se pudo eliminar el libro. Inténtalo nuevamente.";
-            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
-        }
-    }
+        if (!respuesta.IsConfirmed)
+            return;
 
-    private void EliminarPorId(string id, string titulo)
-    {
-        // Mostrar sweetalert de confirmación
-        _ = js.InvokeVoidAsync("swal.fire", new object[] {
-            new { title = "¿Estás seguro?", text = $"¿Eliminar \"{titulo}\" del inventario? Se conservará su historial. No se puede eliminar si tiene préstamos activos.", icon = "warning", showCancelButton = true, buttonsStyling = false, customClass = new { confirmButton = "btn btn-danger", cancelButton = "btn btn-secondary" }, confirmButtonText = "Sí, eliminar", cancelButtonText = "Cancelar" }
-        });
-
-        // Proceed with deletion immediately (simple approach)
         error = string.Empty;
         mensaje = string.Empty;
         try
@@ -242,31 +200,34 @@ else if (libros.Rows.Count > 0)
                 Cargar_libros();
                 mensaje = "Libro eliminado del inventario. Se conservó su historial.";
                 // Show success sweetalert after deletion
-                _ = js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", "Libro eliminado del inventario. Se conservó su historial.", "success" });
+                await js.InvokeVoidAsync("swal.fire", new object[] { "Éxito", "Libro eliminado del inventario. Se conservó su historial.", "success" });
             }
             else
             {
                 error = "No se pudo eliminar el libro.";
-                _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
+                await js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
             }
         }
         catch (ValidationException ex)
         {
             error = ex.Message;
-            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
         }
         catch (SqlException ex) when (ex.Number == 50033 || ex.Number == 50035)
         {
             error = ex.Message;
-            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", ex.Message, "error" });
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "No se pudo eliminar el libro.");
             error = "No se pudo eliminar el libro. Inténtalo nuevamente.";
-            _ = js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
+            await js.InvokeVoidAsync("swal.fire", new object[] { "Error", "No se pudo eliminar el libro. Inténtalo nuevamente.", "error" });
         }
     }
+
+    // Resultado de swal.fire: isConfirmed es true solo si se pulsó "Sí, eliminar"
+    private sealed record ConfirmacionSwal(bool IsConfirmed);
 
     private void Reactivar_libro(int id)
     {
