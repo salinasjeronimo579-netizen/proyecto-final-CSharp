@@ -1,71 +1,74 @@
 /* ==========================================================================
    Booker · Design tokens
-   Paleta oscura inspirada en el video: carbón, petróleo, crema y dorado.
+   Paleta tomada del video del inicio: un libro de cuentos en papel recortado,
+   bosque de sombras por capas y una sola luz cálida de vela.
    ========================================================================== */
 
 :root {
     color-scheme: dark;
 
     /* ---- Brand palette ---- */
-    --color-primary: #151918;
-    --color-secondary: #D4B36A;
-    --color-tertiary: #D4B36A;
+    --color-primary: #0C100F;          /* sombra más profunda del bosque */
+    --color-secondary: #E0B166;        /* luz de vela: acción principal y foco */
+    --color-tertiary: #C9C6B1;         /* pergamino: filetes y detalles */
     --color-neutral: #E6CA8C;
-    --color-surface: #232B2B;
-    --color-accent: #191F20;
-    --color-slate: #34494C;
+    --color-surface: #1A1F1E;          /* capa de papel sobre la sombra */
+    --color-accent: #111514;           /* fondo de la página */
+    --color-slate: #222826;
 
     /* ---- Derived / semantic colors ---- */
-    --color-primary-700: #25383B;
-    --color-primary-600: #30464A;
-    --color-secondary-600: #E6CA8C;
-    --color-secondary-700: #F0D9A6;
-    --color-text: #F3EBD9;
-    --color-text-muted: #C8BEAB;
-    --color-text-subtle: #B5AD9D;
-    --color-border: #45504E;
-    --color-border-strong: #817D70;
-    --color-focus: #E6CA8C;
-    --color-danger: #F0A69C;
-    --color-danger-600: #F4B9B0;
-    --color-danger-bg: #382624;
-    --color-danger-border: #90635C;
-    --color-success: #9DCEB0;
-    --color-success-bg: #20382C;
-    --color-success-border: #577B62;
-    --color-warning: #E9C77C;
-    --color-warning-bg: #382F20;
-    --color-warning-border: #877048;
+    --color-secondary-600: #ECC57F;
+    --color-secondary-700: #F5DDA6;
+    --color-text: #EAE4D3;
+    --color-text-muted: #BDB7A4;
+    --color-text-subtle: #9F9F8D;
+    --color-border: #2E3533;
+    --color-border-strong: #62655B;
+    --color-focus: #E0B166;
+    --color-danger: #E89A8E;
+    --color-danger-600: #F2B5AB;
+    --color-danger-bg: #2A1B19;
+    --color-danger-border: #6E4740;
+    --color-success: #A9C9A4;
+    --color-success-bg: #18241B;
+    --color-success-border: #46604A;
+    --color-warning: #E0B166;
+    --color-warning-bg: #2A2318;
+    --color-warning-border: #6E5A36;
 
     /* ---- Shared surfaces and decoration ---- */
-    --color-on-action: #151918;
-    --color-surface-hover: #304043;
-    --color-gold-soft: #383327;
-    --color-header: rgba(21, 25, 24, 0.96);
-    --color-gold-wash: rgba(212, 179, 106, 0.12);
-    --color-petrol-wash: rgba(52, 73, 76, 0.3);
-    --color-backdrop: rgba(21, 25, 24, 0.65);
-    --color-banner-shade: rgba(21, 25, 24, 0.68);
-    --color-banner-bottom: rgba(21, 25, 24, 0.95);
+    --color-on-action: #0C100F;
+    --color-surface-hover: #242A28;
+    --color-gold-soft: #2A2519;
+    --color-header: rgba(12, 16, 15, 0.88);
+    --color-candle-wash: rgba(224, 177, 102, 0.14);
+    --color-candle-faint: rgba(224, 177, 102, 0.06);
+    --color-backdrop: rgba(12, 16, 15, 0.72);
+    --color-banner-shade: rgba(12, 16, 15, 0.6);
+    --color-banner-bottom: rgba(12, 16, 15, 0.95);
+
+    /* ---- Decoración (archivos en wwwroot/media) ---- */
+    --image-ramas: url("/media/ramas-esquina.svg");
+    --image-grano: url("/media/grano-papel.svg");
 
     /* ---- Typography ---- */
-    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    --font-display: "Cormorant Garamond", "Iowan Old Style", Garamond, Georgia, serif;
+    --font-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto,
         "Helvetica Neue", Arial, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
-        monospace;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    --text-hero: clamp(2.5rem, 5vw, 4rem);
-    --text-h1: clamp(2rem, 3.2vw, 2.25rem);
-    --text-h2: clamp(1.25rem, 2vw, 1.5rem);
-    --text-h3: 1.125rem;
+    --text-hero: clamp(2.75rem, 5.5vw, 4.5rem);
+    --text-h1: clamp(2.25rem, 3.6vw, 3rem);
+    --text-h2: clamp(1.6rem, 2.4vw, 2rem);
+    --text-h3: 1.35rem;
     --text-body: 1rem;
     --text-sm: 0.875rem;
     --text-xs: 0.75rem;
 
-    --leading-tight: 1.15;
+    --leading-tight: 1.1;
     --leading-normal: 1.6;
-    --tracking-tight: -0.02em;
-    --tracking-wide: 0.06em;
+    --tracking-tight: -0.01em;
+    --tracking-wide: 0.08em;
 
     /* ---- Spacing (base unit: 8px) ---- */
     --space-1: 0.5rem;
@@ -78,26 +81,26 @@
     --space-10: 5rem;
     --space-12: 6rem;
 
-    /* ---- Radii ---- */
-    --radius-sm: 12px;
-    --radius-md: 24px;
-    --radius-lg: 36px;
+    /* ---- Radii: esquinas de papel cortado, no de app ---- */
+    --radius-sm: 3px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
     --radius-pill: 999px;
 
-    /* ---- Elevation ---- */
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.15);
-    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.2);
-    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.3);
-    --shadow-glow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    /* ---- Elevation: sombras largas, como capas de papel ---- */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 6px 18px -6px rgba(0, 0, 0, 0.6);
+    --shadow-md: 0 22px 48px -16px rgba(0, 0, 0, 0.75);
+    --shadow-glow: 0 8px 26px -8px rgba(224, 177, 102, 0.5);
 
     /* ---- Motion ---- */
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --duration-fast: 160ms;
-    --duration-base: 220ms;
-    --duration-slow: 420ms;
+    --duration-base: 240ms;
+    --duration-slow: 700ms;
 
     /* ---- Layout ---- */
-    --container-max: 1280px;
+    --container-max: 1200px;
     --container-pad: clamp(1rem, 3vw, 1.5rem);
     --header-height: 4.25rem;
 
