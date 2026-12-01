@@ -40,7 +40,7 @@
     --color-on-action: #0C100F;
     --color-surface-hover: #242A28;
     --color-gold-soft: #2A2519;
-    --color-header: rgba(12, 16, 15, 0.88);
+    --color-header: #0E1211;           /* opaco: el logo JPEG se funde con "lighten" */
     --color-candle-wash: rgba(224, 177, 102, 0.14);
     --color-candle-faint: rgba(224, 177, 102, 0.06);
     --color-backdrop: rgba(12, 16, 15, 0.72);

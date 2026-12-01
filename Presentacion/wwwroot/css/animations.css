@@ -1,17 +1,17 @@
 /* ==========================================================================
    Booker · Motion
-   Animaciones discretas: solo transform y opacity.
+   Un solo momento: el contenido "se enciende" como una vela al entrar.
    ========================================================================== */
 
-@keyframes booker-fade-up {
+@keyframes booker-encender {
     from {
         opacity: 0;
-        transform: translateY(16px);
+        filter: brightness(0.4);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0);
+        filter: brightness(1);
     }
 }
 
@@ -47,7 +47,7 @@
 }
 
 .site-main > * {
-    animation: booker-fade-up var(--duration-slow) var(--ease-out) both;
+    animation: booker-encender var(--duration-slow) var(--ease-out) both;
 }
 
 .site-main > *:nth-child(2) {

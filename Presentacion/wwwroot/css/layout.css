@@ -12,8 +12,6 @@
     color: var(--color-text);
     background: var(--color-header);
     border-bottom: 1px solid var(--color-border);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
 }
 
 .site-header__inner {
@@ -485,9 +483,10 @@
     pointer-events: none;
 }
 
+/* Sin z-index a propósito: así el logo puede fundirse con el fondo del panel
+   y el contenido igual se pinta encima de las ramas (::before va primero) */
 .auth__aside > * {
     position: relative;
-    z-index: 1;
 }
 
 .auth__aside .eyebrow {
