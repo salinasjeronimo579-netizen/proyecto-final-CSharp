@@ -11,90 +11,123 @@
 <PageTitle>Admin - Booker</PageTitle>
 <h1>Admin</h1>
 
-<h2>Usuarios</h2>
-<p><a href="/usuarios/registro">Nuevo usuario</a></p>
-<button type="button" @onclick="Cargar_usuarios">Actualizar usuarios</button>
+@* ---- Usuarios: agrupados por rol ---- *@
+<header class="page-header page-header--section">
+    <h2>Usuarios</h2>
+    <div class="page-header__actions">
+        <a class="btn btn-accent" href="/usuarios/registro">Nuevo usuario</a>
+        <button type="button" class="btn btn-ghost" @onclick="Cargar_usuarios">Actualizar usuarios</button>
+    </div>
+</header>
+
 @if (!string.IsNullOrEmpty(errorUsuarios))
 {
     <p role="alert">@errorUsuarios</p>
 }
 else if (usuarios.Rows.Count == 0)
 {
-    <p>No hay usuarios registrados.</p>
+    <div class="empty-state">
+        <h3>No hay usuarios registrados</h3>
+        <p>Usa «Nuevo usuario» para dar acceso a un administrador o bibliotecario.</p>
+    </div>
 }
 else
 {
-    <div class="table-wrap">
-        <table>
-            <caption>Usuarios registrados</caption>
-        <thead>
-            <tr>
-                <th scope="col">Usuario</th>
-                <th scope="col">Nombre completo</th>
-                <th scope="col">Rol</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (DataRow usuario in usuarios.Rows)
-            {
-                <tr>
-                    <td>@usuario["NombreUsuario"]</td>
-                    <td>@usuario["NombreCompleto"]</td>
-                    <td>@usuario["Rol"]</td>
-                    <td>@(Convert.ToBoolean(usuario["Activo"]) ? "Activo" : "Inactivo")</td>
-                    <td><a href="@($"/admin/usuarios/editar/{usuario["IdUsuario"]}")">Editar / estado / contraseña</a></td>
-                </tr>
-            }
-        </tbody>
-        </table>
-    </div>
+    @foreach (var grupo in Usuarios_por_rol())
+    {
+        <section class="member-group">
+            <h3 class="member-group__title">
+                @grupo.Titulo
+                <span class="member-group__count">@grupo.Filas.Count</span>
+            </h3>
+
+            <ul class="member-list">
+                @foreach (DataRow usuario in grupo.Filas)
+                {
+                    bool activo = Convert.ToBoolean(usuario["Activo"]);
+                    string nombre = usuario["NombreCompleto"].ToString() ?? string.Empty;
+
+                    <li class="member @(activo ? "" : "member--inactive")">
+                        <span class="member__seal" aria-hidden="true">@Iniciales(nombre)</span>
+                        <div class="member__info">
+                            <p class="member__name">@nombre</p>
+                            <p class="member__handle">@usuario["NombreUsuario"]</p>
+                        </div>
+                        @if (!activo)
+                        {
+                            <span class="badge">Inactivo</span>
+                        }
+                        <a class="btn btn-ghost btn-sm member__action"
+                           href="@($"/admin/usuarios/editar/{usuario["IdUsuario"]}")"
+                           aria-label="@($"Gestionar a {nombre}: editar, estado o contraseña")">
+                            Gestionar
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
 }
 
-<h2>Lectores</h2>
-<p><a href="/lectores/registro">Nuevo lector</a></p>
-<button type="button" @onclick="Cargar_lectores">Actualizar lectores</button>
+@* ---- Lectores: carnés de biblioteca ---- *@
+<header class="page-header page-header--section">
+    <h2>Lectores</h2>
+    <div class="page-header__actions">
+        <a class="btn btn-accent" href="/lectores/registro">Nuevo lector</a>
+        <button type="button" class="btn btn-ghost" @onclick="Cargar_lectores">Actualizar lectores</button>
+    </div>
+</header>
+
 @if (!string.IsNullOrEmpty(errorLectores))
 {
     <p role="alert">@errorLectores</p>
 }
 else if (lectores.Rows.Count == 0)
 {
-    <p>No hay lectores registrados.</p>
+    <div class="empty-state">
+        <h3>No hay lectores registrados</h3>
+        <p>Usa «Nuevo lector» para registrar a la primera persona que podrá pedir libros.</p>
+    </div>
 }
 else
 {
-    <div class="table-wrap">
-        <table>
-            <caption>Lectores registrados</caption>
-        <thead>
-            <tr>
-                <th scope="col">Documento</th>
-                <th scope="col">Nombres</th>
-                <th scope="col">Apellidos</th>
-                <th scope="col">Correo</th>
-                <th scope="col">Teléfono</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (DataRow lector in lectores.Rows)
-            {
-                <tr>
-                    <td>@lector["Documento"]</td>
-                    <td>@lector["Nombres"]</td>
-                    <td>@lector["Apellidos"]</td>
-                    <td>@lector["Correo"]</td>
-                    <td>@lector["Telefono"]</td>
-                    <td>@lector["Estado"]</td>
-                    <td><a href="@($"/admin/lectores/editar/{lector["IdLector"]}")">Editar / estado</a></td>
-                </tr>
-            }
-        </tbody>
-        </table>
-    </div>
+    <ul class="reader-cards">
+        @foreach (DataRow lector in lectores.Rows)
+        {
+            string estado = lector["Estado"].ToString() ?? string.Empty;
+            string nombre = $"{lector["Nombres"]} {lector["Apellidos"]}";
+            string telefono = lector["Telefono"]?.ToString() ?? string.Empty;
+
+            <li class="reader-card @(estado == "Activo" ? "" : "reader-card--inactive")">
+                <div class="reader-card__head">
+                    <span class="member__seal" aria-hidden="true">@Iniciales(nombre)</span>
+                    <span class="reader-card__document">@lector["Documento"]</span>
+                </div>
+
+                <p class="reader-card__name">@nombre</p>
+
+                <ul class="reader-card__contact">
+                    <li>@lector["Correo"]</li>
+                    @if (!string.IsNullOrWhiteSpace(telefono))
+                    {
+                        <li>@telefono</li>
+                    }
+                </ul>
+
+                <div class="reader-card__foot">
+                    @if (estado != "Activo")
+                    {
+                        <span class="badge">@estado</span>
+                    }
+                    <a class="btn btn-ghost btn-sm"
+                       href="@($"/admin/lectores/editar/{lector["IdLector"]}")"
+                       aria-label="@($"Gestionar a {nombre}: editar o cambiar estado")">
+                        Gestionar
+                    </a>
+                </div>
+            </li>
+        }
+    </ul>
 }
 
 @code
@@ -123,6 +156,35 @@ else
             logger.LogError(ex, "No se pudieron cargar los usuarios.");
             errorUsuarios = "No se pudieron cargar los usuarios. Pulsa Actualizar usuarios para reintentar.";
         }
+    }
+
+    // Agrupa los usuarios por rol (Administradores, Bibliotecarios...)
+    private List<(string Titulo, List<DataRow> Filas)> Usuarios_por_rol()
+    {
+        return usuarios.AsEnumerable()
+            .GroupBy(r => r["Rol"].ToString() ?? string.Empty)
+            .OrderBy(g => g.Key)
+            .Select(g => (Plural(g.Key), g.ToList()))
+            .ToList();
+    }
+
+    private static string Plural(string rol)
+    {
+        if (rol == string.Empty)
+            return "Sin rol";
+
+        return "aeiou".Contains(char.ToLower(rol[^1])) ? rol + "s" : rol + "es";
+    }
+
+    // Monograma con la inicial de la primera y la última palabra del nombre
+    private static string Iniciales(string nombre)
+    {
+        string[] partes = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (partes.Length == 0)
+            return "?";
+
+        string iniciales = partes[0][..1] + (partes.Length > 1 ? partes[^1][..1] : string.Empty);
+        return iniciales.ToUpper();
     }
 
     private void Cargar_lectores()
