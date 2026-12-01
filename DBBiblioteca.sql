@@ -1,4 +1,10 @@
-USE DBBiblioteca;
+-- Crea la base si no existe. El resto de scripts y la cadena de conexión usan "Biblioteca".
+IF DB_ID(N'Biblioteca') IS NULL
+    CREATE DATABASE Biblioteca;
+GO
+
+USE Biblioteca;
+GO
 
 
 CREATE TABLE dbo.Categorias (
