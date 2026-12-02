@@ -41,13 +41,13 @@ else
                 <span class="member-group__count">@grupo.Filas.Count</span>
             </h3>
 
-            <ul class="member-list">
+            <ul class="member-list" data-flip-grupo>
                 @foreach (DataRow usuario in grupo.Filas)
                 {
                     bool activo = Convert.ToBoolean(usuario["Activo"]);
                     string nombre = usuario["NombreCompleto"].ToString() ?? string.Empty;
 
-                    <li class="member @(activo ? "" : "member--inactive")">
+                    <li class="member @(activo ? "" : "member--inactive")" data-flip="@usuario["NombreUsuario"]">
                         <span class="member__seal" aria-hidden="true">@Iniciales(nombre)</span>
                         <div class="member__info">
                             <p class="member__name">@nombre</p>
@@ -91,14 +91,14 @@ else if (lectores.Rows.Count == 0)
 }
 else
 {
-    <ul class="reader-cards">
+    <ul class="reader-cards" data-flip-grupo>
         @foreach (DataRow lector in lectores.Rows)
         {
             string estado = lector["Estado"].ToString() ?? string.Empty;
             string nombre = $"{lector["Nombres"]} {lector["Apellidos"]}";
             string telefono = lector["Telefono"]?.ToString() ?? string.Empty;
 
-            <li class="reader-card @(estado == "Activo" ? "" : "reader-card--inactive")">
+            <li class="reader-card @(estado == "Activo" ? "" : "reader-card--inactive")" data-flip="@nombre">
                 <div class="reader-card__head">
                     <span class="member__seal" aria-hidden="true">@Iniciales(nombre)</span>
                     <span class="reader-card__document">@lector["Documento"]</span>

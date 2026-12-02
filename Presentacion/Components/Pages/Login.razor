@@ -2,8 +2,13 @@
 
 <PageTitle>Iniciar sesión - Booker</PageTitle>
 
-<div class="auth">
+<div class="auth @(string.IsNullOrEmpty(Error) ? "" : "auth--error")">
     <div class="auth__panel">
+        @* Tapa del libro: se abre al cargar y deja ver el formulario *@
+        <div class="auth__tapa" aria-hidden="true">
+            <img src="/imagenes/Logo%20booker.jpeg" alt="" />
+        </div>
+
         <p class="eyebrow">Acceso al sistema</p>
         <h1>Iniciar sesión</h1>
         <p class="auth__lead">Ingresa tus credenciales para administrar el catálogo, los lectores y los préstamos.</p>

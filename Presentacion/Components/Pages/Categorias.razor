@@ -42,7 +42,7 @@
         }
         else
         {
-            <ol class="category-index">
+            <ol class="category-index" data-flip-grupo>
                 @foreach (DataRow fila in categorias.Rows)
                 {
                     bool activa = Convert.ToBoolean(fila["Activo"]);
@@ -50,7 +50,7 @@
                     int cantidad = librosPorCategoria.GetValueOrDefault(nombre);
                     bool editando = categoria.IdCategoria == Convert.ToInt32(fila["IdCategoria"]);
 
-                    <li class="category-index__entry @(activa ? "" : "category-index__entry--inactive") @(editando ? "category-index__entry--editing" : "")">
+                    <li class="category-index__entry @(activa ? "" : "category-index__entry--inactive") @(editando ? "category-index__entry--editing" : "")" data-flip="@fila["IdCategoria"]">
                         <div class="category-index__line">
                             <h2 class="category-index__name">@nombre</h2>
                             <span class="category-index__leader" aria-hidden="true"></span>
