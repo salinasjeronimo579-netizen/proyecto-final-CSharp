@@ -875,6 +875,31 @@ body:has(.home-banner) .booker-ambiente {
 }
 
 /* ==========================================================================
+   Cursor: una pluma que se enciende sobre lo que se puede pulsar.
+   Los campos de texto y lo deshabilitado conservan el cursor del sistema.
+   ========================================================================== */
+
+:root {
+    --cursor-pluma: url("/media/cursor-pluma.svg") 3 3, auto;
+    --cursor-pulsar: url("/media/cursor-pluma-encendida.svg") 3 3, pointer;
+    cursor: var(--cursor-pluma);
+}
+
+a[href],
+button:not(:disabled),
+button[type]:not(:disabled),
+.btn:not(:disabled, [aria-disabled="true"]),
+select:not(:disabled),
+summary,
+label,
+label:has(> input[type]),
+input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="date"]):not(:disabled),
+.swal2-popup button.swal2-styled:not(:disabled),
+.swal2-popup button.swal2-close {
+    cursor: var(--cursor-pulsar);
+}
+
+/* ==========================================================================
    Movimiento reducido: todo queda quieto y visible
    ========================================================================== */
 
