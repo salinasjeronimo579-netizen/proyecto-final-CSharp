@@ -17,7 +17,12 @@
     const punteroFino = matchMedia("(hover: hover) and (pointer: fine)");
     const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
     const EASE_IN_OUT = "cubic-bezier(0.77, 0, 0.175, 1)";
+    const EASE_HOJA = "cubic-bezier(0.4, 0, 0.15, 1)";
+    const DURACION_HOJA = 420;
+    const CURVA_FILO = 22;
     const raiz = document.documentElement;
+    let pasadaActual = null;
+    let navegadoEn = -Infinity;
 
     const sinMovimiento = () => reducirMovimiento.matches;
 
@@ -85,6 +90,116 @@
         return enlace.pathname !== location.pathname;
     }
 
+    // Posición en el menú; lo que no está en él (manual, registro...) va al final
+    function posicionEnMenu(ruta) {
+        const rutas = [...document.querySelectorAll(".main-nav a")].map((enlace) => enlace.pathname);
+        const posicion = rutas.indexOf(ruta === "/" ? "/inicio" : ruta);
+
+        return posicion < 0 ? rutas.length : posicion;
+    }
+
+    // El filo de la hoja es una curva suave: se recorre de arriba abajo
+    function recorte(filo, avanza) {
+        const puntos = [];
+
+        for (let i = 0; i <= 12; i++) {
+            const t = i / 12;
+            const curva = CURVA_FILO * 4 * t * (1 - t) * (avanza ? 1 : -1);
+            puntos.push(`${filo + curva}px ${t * 100}%`);
+        }
+
+        const lado = avanza ? "-400px" : "calc(100% + 400px)";
+        return `polygon(${lado} 0%, ${puntos.join(", ")}, ${lado} 100%)`;
+    }
+
+    // Tira de papel doblado, con el pliegue en x = 160 y su sombra a ambos lados
+    function crearDoblez() {
+        const doblez = document.createElement("div");
+        const c = CURVA_FILO * 2;
+
+        doblez.className = "booker-doblez";
+        doblez.setAttribute("aria-hidden", "true");
+        doblez.innerHTML = `
+            <svg viewBox="0 0 320 100" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="doblez-sombra">
+                        <stop offset="0" stop-color="#050706" stop-opacity="0" />
+                        <stop offset="0.45" stop-color="#050706" stop-opacity="0.55" />
+                        <stop offset="0.6" stop-color="#050706" stop-opacity="0.6" />
+                        <stop offset="1" stop-color="#050706" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="doblez-papel">
+                        <stop offset="0" stop-color="#E0B166" />
+                        <stop offset="0.05" stop-color="#5E563F" />
+                        <stop offset="0.6" stop-color="#9A9174" />
+                        <stop offset="1" stop-color="#2E2A20" />
+                    </linearGradient>
+                </defs>
+                <rect width="320" height="100" fill="url(#doblez-sombra)" />
+                <path d="M64 0 Q${64 + c * 1.8} 50 64 100 L160 100 Q${160 + c} 50 160 0 Z"
+                      fill="url(#doblez-papel)" />
+            </svg>`;
+
+        return doblez;
+    }
+
+    async function pasarPagina(enlace) {
+        const avanza = posicionEnMenu(enlace.pathname) >= posicionEnMenu(location.pathname);
+        const doblez = sinMovimiento() ? null : crearDoblez();
+        const pasada = {};
+
+        pasadaActual = pasada;
+        raiz.classList.toggle("booker-pasando", doblez !== null);
+
+        const transicion = document.startViewTransition(async () => {
+            navegadoEn = performance.now();
+            window.Blazor.navigateTo(enlace.href);
+            await esperarPaginaNueva();
+
+            // Si otro clic ya abrió otra transición, esta hoja sobra
+            if (doblez && pasadaActual === pasada) {
+                document.body.appendChild(doblez);
+            }
+        });
+
+        try {
+            await transicion.ready;
+
+            if (doblez) {
+                moverHoja(avanza);
+            }
+        } catch {
+            // Un clic nuevo interrumpió esta hoja: la navegación sigue igual
+        }
+
+        await transicion.finished.catch(() => {});
+        doblez?.remove();
+
+        if (pasadaActual === pasada) {
+            raiz.classList.remove("booker-pasando");
+        }
+    }
+
+    function moverHoja(avanza) {
+        const ancho = innerWidth;
+        const desde = avanza ? ancho + 160 : -160;
+        const hasta = avanza ? -160 : ancho + 160;
+        const tiempo = { duration: DURACION_HOJA, easing: EASE_HOJA, fill: "both" };
+        const espejo = avanza ? 1 : -1;
+
+        raiz.animate(
+            { clipPath: [recorte(desde, avanza), recorte(hasta, avanza)] },
+            { ...tiempo, pseudoElement: "::view-transition-old(root)" }
+        );
+
+        raiz.animate(
+            {
+                transform: [desde, hasta].map((x) => `translateX(${x - 160}px) scaleX(${espejo})`)
+            },
+            { ...tiempo, pseudoElement: "::view-transition-new(doblez)" }
+        );
+    }
+
     document.addEventListener("click", (evento) => {
         const enlace = evento.target.closest?.("a[href]");
 
@@ -92,16 +207,12 @@
             return;
         }
 
-        if (sinMovimiento() || !document.startViewTransition || !window.Blazor?.navigateTo) {
+        if (!document.startViewTransition || !window.Blazor?.navigateTo) {
             return;
         }
 
         evento.preventDefault();
-
-        document.startViewTransition(() => {
-            window.Blazor.navigateTo(enlace.href);
-            return esperarPaginaNueva();
-        });
+        pasarPagina(enlace);
     }, true);
 
     /* ----------------------------------------------------------------------
@@ -210,7 +321,12 @@
         if (!guardado || performance.now() - guardado.momento > 6000) {
             const recienLlegados = elementos.filter((elemento) => !conocidas.has(elemento.dataset.flip));
             elementos.forEach((elemento) => conocidas.add(elemento.dataset.flip));
-            repartir(recienLlegados, primeraVez ? 240 : 60);
+
+            // Al pasar de página las tarjetas ya están en su sitio: solo se mueve la hoja
+            if (performance.now() - navegadoEn > 2500) {
+                repartir(recienLlegados, primeraVez ? 240 : 60);
+            }
+
             return;
         }
 
@@ -417,7 +533,7 @@
         }
     }
 
-    function encenderAscuas(banner, lienzo) {
+    function encenderAscuas(banner, lienzo, maximo = 90) {
         const contexto = lienzo.getContext("2d");
         const ascuas = [];
         let visible = true;
@@ -449,7 +565,7 @@
 
         ajustar();
 
-        const cantidad = Math.round(Math.min(90, ancho / 16));
+        const cantidad = Math.round(Math.min(maximo, ancho / 16));
 
         for (let i = 0; i < cantidad; i++) {
             ascuas.push(nuevaAscua(false));
@@ -520,6 +636,22 @@
 
         addEventListener("resize", ajustar);
         requestAnimationFrame(dibujar);
+    }
+
+    // Unas pocas ascuas detrás del contenido, en todas las páginas
+    function encenderAmbiente() {
+        if (sinMovimiento()) {
+            return;
+        }
+
+        const ambiente = document.createElement("div");
+        ambiente.className = "booker-ambiente";
+        ambiente.setAttribute("aria-hidden", "true");
+
+        const lienzo = document.createElement("canvas");
+        ambiente.appendChild(lienzo);
+        document.body.appendChild(ambiente);
+        encenderAscuas(ambiente, lienzo, 16);
     }
 
     /* ----------------------------------------------------------------------
@@ -664,9 +796,11 @@
         document.addEventListener("DOMContentLoaded", () => {
             iniciarObservador();
             encenderChispas();
+            encenderAmbiente();
         });
     } else {
         iniciarObservador();
         encenderChispas();
+        encenderAmbiente();
     }
 })();

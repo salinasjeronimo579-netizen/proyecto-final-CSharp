@@ -10,7 +10,6 @@
 :root {
     --locura-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --locura-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-    --locura-pagina: 760ms;
 }
 
 /* ==========================================================================
@@ -22,66 +21,69 @@
     navigation: auto;
 }
 
-.site-main {
-    view-transition-name: pagina;
+/* El encabezado queda quieto: es el punto fijo para la vista */
+.site-header {
+    view-transition-name: cabecera;
 }
 
+::view-transition-group(cabecera) {
+    z-index: 3;
+}
+
+/* Entre documentos y con movimiento reducido: un fundido corto */
 ::view-transition-old(root),
 ::view-transition-new(root) {
+    animation-duration: 150ms;
+}
+
+/* Al pasar página, la hoja vieja se recorta encima de la nueva, que no se mueve.
+   El recorte y el doblez los anima booker-motion.js */
+.booker-pasando::view-transition-old(root),
+.booker-pasando::view-transition-new(root) {
     animation: none;
+    mix-blend-mode: normal;
 }
 
-::view-transition-group(pagina) {
-    animation-duration: var(--locura-pagina);
-    animation-timing-function: var(--locura-ease-in-out);
-}
-
-/* La hoja vieja gira sobre el lomo izquierdo y se oscurece al irse */
-::view-transition-old(pagina) {
-    z-index: 2;
-    transform-origin: 0 50%;
-    animation: locura-hoja-sale var(--locura-pagina) var(--locura-ease-in-out) both;
-}
-
-/* La nueva estaba debajo, en penumbra, y la vela la alcanza */
-::view-transition-new(pagina) {
+.booker-pasando::view-transition-old(root) {
     z-index: 1;
-    animation: locura-hoja-llega var(--locura-pagina) var(--locura-ease-out) both;
 }
 
-@keyframes locura-hoja-sale {
-    0% {
-        transform: perspective(2600px) rotateY(0deg);
-        filter: brightness(1);
-        box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-    }
-
-    60% {
-        filter: brightness(0.7);
-    }
-
-    100% {
-        transform: perspective(2600px) rotateY(-100deg);
-        filter: brightness(0.25);
-    }
+.booker-pasando::view-transition-group(doblez) {
+    z-index: 2;
 }
 
-@keyframes locura-hoja-llega {
-    0% {
-        opacity: 0.4;
-        transform: scale(0.97);
-        filter: brightness(0.35) sepia(0.4);
-    }
+.booker-pasando::view-transition-old(doblez),
+.booker-pasando::view-transition-new(doblez),
+.booker-pasando::view-transition-old(cabecera),
+.booker-pasando::view-transition-new(cabecera) {
+    animation: none;
+    mix-blend-mode: normal;
+}
 
-    100% {
-        opacity: 1;
-        transform: none;
-        filter: none;
-    }
+.booker-pasando::view-transition-old(cabecera) {
+    display: none;
+}
+
+.booker-doblez {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-sticky);
+    width: 320px;
+    height: 100vh;
+    pointer-events: none;
+    view-transition-name: doblez;
+}
+
+.booker-doblez svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 /* Con transiciones disponibles, la entrada "vela" queda solo para la primera carga */
-.booker-vt.booker-cargado .site-main > * {
+.booker-vt.booker-cargado .site-main > *,
+.booker-vt.booker-cargado .table-wrap tbody tr {
     animation: none;
 }
 
@@ -168,36 +170,58 @@
    4. Portada: bosque por capas, ascuas, título escrito con tinta
    ========================================================================== */
 
+/* El SVG entero se ajusta a la capa: nunca se corta la copa de un árbol.
+   En pantallas angostas la capa se sale por los lados en vez de estirarse. */
 .home-banner__capa {
     position: absolute;
-    inset: auto -6% 0;
+    bottom: -24px;
+    left: 50%;
+    width: max(112vw, 130vh);
     height: var(--alto-capa);
+    margin-left: calc(max(112vw, 130vh) / -2);
     z-index: -1;
-    background: var(--imagen-capa) no-repeat center bottom / cover;
+    background: var(--imagen-capa) no-repeat center bottom / 100% 100%;
     pointer-events: none;
+    transform-origin: 50% 100%;
     will-change: transform;
-    animation: locura-capa-sube 1.8s var(--locura-ease-out) both;
+    animation:
+        locura-capa-sube 1.8s var(--locura-ease-out) var(--retraso-capa) both,
+        locura-mecer var(--ciclo-capa) ease-in-out 2s infinite alternate;
 }
 
 .home-banner__capa--lejos {
-    --alto-capa: 62%;
+    --alto-capa: 60%;
+    --retraso-capa: 0.1s;
+    --ciclo-capa: 11s;
     --imagen-capa: url("/media/capa-bosque-lejos.svg");
     opacity: 0.55;
-    animation-delay: 0.1s;
 }
 
 .home-banner__capa--medio {
-    --alto-capa: 72%;
+    --alto-capa: 70%;
+    --retraso-capa: 0.25s;
+    --ciclo-capa: 9s;
     --imagen-capa: url("/media/capa-bosque-medio.svg");
     opacity: 0.8;
-    animation-delay: 0.25s;
 }
 
 .home-banner__capa--cerca {
-    --alto-capa: 86%;
+    --alto-capa: 84%;
+    --retraso-capa: 0.4s;
+    --ciclo-capa: 7s;
     --imagen-capa: url("/media/capa-bosque-cerca.svg");
     z-index: 0;
-    animation-delay: 0.4s;
+}
+
+/* El viento apenas inclina las copas; el suelo no se mueve */
+@keyframes locura-mecer {
+    from {
+        rotate: 0deg;
+    }
+
+    to {
+        rotate: 0.35deg;
+    }
 }
 
 @keyframes locura-capa-sube {
@@ -238,7 +262,8 @@
     -webkit-text-stroke: 1px var(--color-secondary);
     animation:
         locura-tinta 1.6s var(--locura-ease-in-out) 0.5s both,
-        locura-llenar 900ms ease 2s both;
+        locura-llenar 900ms ease 2s both,
+        locura-titulo-respira 5s ease-in-out 2.9s infinite alternate;
 }
 
 @keyframes locura-tinta {
@@ -594,6 +619,109 @@
 }
 
 /* ==========================================================================
+   Vida: movimientos lentos y pequeños que nunca desplazan el contenido
+   ========================================================================== */
+
+/* El título se escribe al llegar y luego lo ilumina una vela que respira */
+.site-main h1:not(.home-banner__title) {
+    animation:
+        locura-escribir 700ms var(--locura-ease-out) 120ms backwards,
+        locura-titulo-respira 5s ease-in-out 1s infinite alternate;
+}
+
+@keyframes locura-escribir {
+    from {
+        clip-path: inset(-20% 100% -20% 0);
+    }
+
+    to {
+        clip-path: inset(-20% 0 -20% 0);
+    }
+}
+
+@keyframes locura-titulo-respira {
+    from {
+        text-shadow: 0 4px 24px var(--color-backdrop), 0 2px 30px rgba(224, 177, 102, 0.1);
+    }
+
+    to {
+        text-shadow: 0 4px 24px var(--color-backdrop), 0 2px 30px rgba(224, 177, 102, 0.5);
+    }
+}
+
+/* Un destello recorre de vez en cuando el filete dorado */
+.site-main > h1::after,
+.page-header h1::after,
+.auth__panel h1::after {
+    background:
+        linear-gradient(90deg, transparent, var(--color-secondary-700), transparent) no-repeat -2rem 0 / 2rem 100%,
+        linear-gradient(90deg, var(--color-secondary), transparent);
+    animation: locura-destello 6s ease-in-out 1.5s infinite;
+}
+
+@keyframes locura-destello {
+    0%,
+    65% {
+        background-position: -2rem 0, 0 0;
+    }
+
+    100% {
+        background-position: 6rem 0, 0 0;
+    }
+}
+
+/* Las frases se avivan y se apagan apenas, como leídas a la luz de una vela */
+.hero__lead,
+.auth__lead,
+.eyebrow {
+    animation: locura-avivar 6s ease-in-out infinite alternate;
+}
+
+@keyframes locura-avivar {
+    to {
+        color: var(--color-secondary-700);
+    }
+}
+
+/* Las ramas de las esquinas se mecen */
+body::before,
+body::after {
+    animation: locura-rama 9s ease-in-out infinite alternate;
+}
+
+body::after {
+    animation-duration: 11s;
+}
+
+@keyframes locura-rama {
+    from {
+        rotate: -0.6deg;
+    }
+
+    to {
+        rotate: 0.9deg;
+    }
+}
+
+.booker-ambiente {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.booker-ambiente canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* La portada ya tiene sus propias ascuas */
+body:has(.home-banner) .booker-ambiente {
+    visibility: hidden;
+}
+
+/* ==========================================================================
    Movimiento reducido: todo queda quieto y visible
    ========================================================================== */
 
@@ -609,7 +737,14 @@
     .loan-card__candle--out::before,
     .category-index__leader,
     .category-index__count,
-    .member__seal {
+    .member__seal,
+    .site-main h1:not(.home-banner__title),
+    .site-main h1::after,
+    .hero__lead,
+    .auth__lead,
+    .eyebrow,
+    body::before,
+    body::after {
         animation: none;
     }
 
