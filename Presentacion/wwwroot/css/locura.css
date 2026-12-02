@@ -1,0 +1,949 @@
+/* ==========================================================================
+   Booker · Locura
+   El libro de cuentos cobra vida: páginas que se pasan, bosque por capas,
+   tapas que se abren, velas que se consumen y libros que se inclinan hacia
+   la luz. Va después de animations.css y solo añade movimiento.
+   ========================================================================== */
+
+/* ---- Curvas y tiempos de esta capa ---- */
+
+:root {
+    --locura-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --locura-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ==========================================================================
+   1. Pasar página
+   ========================================================================== */
+
+/* También entre documentos (login → inicio, cerrar sesión) donde el navegador lo permite */
+@view-transition {
+    navigation: auto;
+}
+
+/* El encabezado queda quieto: es el punto fijo para la vista */
+.site-header {
+    view-transition-name: cabecera;
+}
+
+::view-transition-group(cabecera) {
+    z-index: 3;
+}
+
+/* Entre documentos y con movimiento reducido: un fundido corto */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 150ms;
+}
+
+/* Al pasar página, la hoja vieja se recorta encima de la nueva, que no se mueve.
+   El recorte y el doblez los anima booker-motion.js */
+.booker-pasando::view-transition-old(root),
+.booker-pasando::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+.booker-pasando::view-transition-old(root) {
+    z-index: 1;
+}
+
+.booker-pasando::view-transition-group(doblez) {
+    z-index: 2;
+}
+
+.booker-pasando::view-transition-old(doblez),
+.booker-pasando::view-transition-new(doblez),
+.booker-pasando::view-transition-old(cabecera),
+.booker-pasando::view-transition-new(cabecera) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+.booker-pasando::view-transition-old(cabecera) {
+    display: none;
+}
+
+.booker-doblez {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-sticky);
+    width: 320px;
+    height: 100vh;
+    pointer-events: none;
+    view-transition-name: doblez;
+}
+
+.booker-doblez svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Con transiciones disponibles, la entrada "vela" queda solo para la primera carga */
+.booker-vt.booker-cargado .site-main > *,
+.booker-vt.booker-cargado .table-wrap tbody tr {
+    animation: none;
+}
+
+/* ==========================================================================
+   2. Listas: lo que se va se pliega como una hoja
+   ========================================================================== */
+
+.booker-fantasma {
+    position: absolute;
+    z-index: var(--z-overlay);
+    margin: 0;
+    box-sizing: border-box;
+    pointer-events: none;
+    transform-origin: 50% 0;
+}
+
+/* ==========================================================================
+   3. Catálogo: libros físicos que se inclinan hacia la vela
+   ========================================================================== */
+
+.book-card {
+    perspective: 900px;
+}
+
+.book-cover {
+    transform-style: preserve-3d;
+    transition:
+        transform 700ms var(--locura-ease-out),
+        box-shadow var(--duration-base) var(--ease-out);
+    will-change: transform;
+}
+
+.book-card--inclinado .book-cover {
+    transition:
+        transform 120ms linear,
+        box-shadow var(--duration-base) var(--ease-out);
+    box-shadow:
+        14px 0 0 -6px var(--color-tertiary),
+        16px 2px 0 -6px #8F8B78,
+        var(--shadow-md),
+        var(--shadow-glow);
+}
+
+/* La luz de la vela sigue al puntero por la portada */
+.book-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(
+        circle at var(--luz-x, 30%) var(--luz-y, 20%),
+        rgba(245, 221, 166, 0.45),
+        rgba(224, 177, 102, 0.12) 35%,
+        transparent 60%);
+    mix-blend-mode: soft-light;
+    opacity: 0;
+    transition: opacity 400ms ease;
+    pointer-events: none;
+}
+
+.book-card--inclinado .book-cover::before {
+    opacity: 1;
+}
+
+.book-card--inclinado .availability-badge {
+    transform: translateZ(30px);
+}
+
+.availability-badge {
+    transition: transform 400ms var(--locura-ease-out);
+}
+
+/* El título del libro se subraya con tinta dorada al acercarse */
+.book-card .book-title {
+    background: linear-gradient(var(--color-secondary), var(--color-secondary)) no-repeat 0 100% / 0 1px;
+    transition: background-size 500ms var(--locura-ease-out);
+}
+
+.book-card--inclinado .book-title {
+    background-size: 100% 1px;
+}
+
+/* ==========================================================================
+   4. Portada: bosque por capas, ascuas, título escrito con tinta
+   ========================================================================== */
+
+/* El SVG entero se ajusta a la capa: nunca se corta la copa de un árbol.
+   En pantallas angostas la capa se sale por los lados en vez de estirarse. */
+.home-banner__capa {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    width: max(112vw, 130vh);
+    height: var(--alto-capa);
+    margin-left: calc(max(112vw, 130vh) / -2);
+    z-index: -1;
+    background: var(--imagen-capa) no-repeat center bottom / 100% 100%;
+    pointer-events: none;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    animation:
+        locura-capa-sube 1.8s var(--locura-ease-out) var(--retraso-capa) both,
+        locura-mecer var(--ciclo-capa) ease-in-out 2s infinite alternate;
+}
+
+.home-banner__capa--lejos {
+    --alto-capa: 60%;
+    --retraso-capa: 0.1s;
+    --ciclo-capa: 11s;
+    --imagen-capa: url("/media/capa-bosque-lejos.svg");
+    opacity: 0.55;
+}
+
+.home-banner__capa--medio {
+    --alto-capa: 70%;
+    --retraso-capa: 0.25s;
+    --ciclo-capa: 9s;
+    --imagen-capa: url("/media/capa-bosque-medio.svg");
+    opacity: 0.8;
+}
+
+.home-banner__capa--cerca {
+    --alto-capa: 84%;
+    --retraso-capa: 0.4s;
+    --ciclo-capa: 7s;
+    --imagen-capa: url("/media/capa-bosque-cerca.svg");
+    z-index: 0;
+}
+
+/* El viento apenas inclina las copas; el suelo no se mueve */
+@keyframes locura-mecer {
+    from {
+        rotate: 0deg;
+    }
+
+    to {
+        rotate: 0.35deg;
+    }
+}
+
+@keyframes locura-capa-sube {
+    from {
+        translate: 0 40%;
+        opacity: 0;
+    }
+}
+
+.home-banner__ascuas {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* Las esquinas del marco se dibujan una a una, como un grabado */
+.home-banner__corner--top-left {
+    animation-delay: 0.6s;
+}
+
+.home-banner__corner--top-right {
+    animation-delay: 0.9s;
+}
+
+.home-banner__corner--bottom-right {
+    animation-delay: 1.2s;
+}
+
+.home-banner__corner--bottom-left {
+    animation-delay: 1.5s;
+}
+
+/* "Booker" se escribe con tinta dorada y después se llena de luz */
+.home-banner__title {
+    -webkit-text-stroke: 1px var(--color-secondary);
+    animation:
+        locura-tinta 1.6s var(--locura-ease-in-out) 0.5s both,
+        locura-llenar 900ms ease 2s both,
+        locura-titulo-respira 5s ease-in-out 2.9s infinite alternate;
+}
+
+@keyframes locura-tinta {
+    from {
+        clip-path: inset(-20% 100% -20% 0);
+    }
+
+    to {
+        clip-path: inset(-20% 0 -20% 0);
+    }
+}
+
+@keyframes locura-llenar {
+    from {
+        color: transparent;
+        text-shadow: none;
+    }
+
+    to {
+        color: var(--color-text);
+        -webkit-text-stroke-color: transparent;
+        text-shadow: 0 4px 24px var(--color-backdrop), 0 0 40px var(--color-candle-wash);
+    }
+}
+
+.home-banner__lead {
+    animation: locura-subir 900ms var(--locura-ease-out) 2.2s both;
+}
+
+.home-banner__cta {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    animation: locura-subir 900ms var(--locura-ease-out) 2.4s both;
+}
+
+/* La luz se queda bajo el puntero */
+.home-banner__cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+        7rem circle at var(--luz-x, 50%) var(--luz-y, 50%),
+        rgba(255, 244, 214, 0.75),
+        transparent 70%);
+    opacity: 0;
+    transition: opacity 300ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .home-banner__cta:hover::before {
+        opacity: 1;
+    }
+}
+
+@keyframes locura-subir {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+        filter: blur(6px);
+    }
+}
+
+/* ==========================================================================
+   5. Login: la tapa del libro se abre y deja ver la página
+   ========================================================================== */
+
+.auth {
+    perspective: 2200px;
+}
+
+.auth__panel {
+    position: relative;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+}
+
+.auth__tapa {
+    position: absolute;
+    inset: -1px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background:
+        radial-gradient(18rem 14rem at 50% 45%, var(--color-candle-faint), transparent 70%),
+        var(--image-grano),
+        var(--color-primary);
+    box-shadow: inset 0 0 0 10px var(--color-primary), inset 0 0 0 11px var(--color-secondary);
+    transform-origin: 0 50%;
+    backface-visibility: hidden;
+    pointer-events: none;
+    animation: locura-abrir-tapa 1.3s var(--locura-ease-in-out) 0.35s both;
+}
+
+.auth__tapa img {
+    width: min(70%, 16rem);
+    mix-blend-mode: lighten;
+    /* El JPEG trae su propio fondo: se desvanece en los bordes para no verse la caja */
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+    mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+
+@keyframes locura-abrir-tapa {
+    0% {
+        transform: rotateY(0deg);
+        filter: brightness(1);
+    }
+
+    100% {
+        transform: rotateY(-170deg);
+        filter: brightness(0.4);
+        visibility: hidden;
+    }
+}
+
+/* Contraseña equivocada: no hay tapa, la página tiembla */
+.auth--error .auth__tapa {
+    display: none;
+}
+
+.auth--error .auth__panel {
+    animation: locura-temblar 520ms var(--locura-ease-out) 0.15s both;
+}
+
+@keyframes locura-temblar {
+    0%,
+    100% {
+        transform: none;
+    }
+
+    20% {
+        transform: translateX(-12px) rotate(-0.6deg);
+    }
+
+    40% {
+        transform: translateX(10px) rotate(0.5deg);
+    }
+
+    60% {
+        transform: translateX(-6px);
+    }
+
+    80% {
+        transform: translateX(3px);
+    }
+}
+
+/* Al entrar, la hoja del formulario se pasa sobre el lomo */
+.auth--pasando .auth__panel {
+    animation: locura-pasar-hoja 560ms var(--locura-ease-in-out) both;
+}
+
+@keyframes locura-pasar-hoja {
+    to {
+        transform: rotateY(-95deg);
+        filter: brightness(0.3);
+    }
+}
+
+/* ==========================================================================
+   6. Inventario: los lomos se encienden uno a uno
+   ========================================================================== */
+
+.spine {
+    transform-origin: 50% 100%;
+    animation: locura-lomo 520ms var(--locura-ease-out) both;
+    animation-delay: calc(300ms + var(--i, 0) * 70ms);
+}
+
+.spine--in {
+    animation-name: locura-lomo, locura-lomo-luz;
+    animation-duration: 520ms, 900ms;
+}
+
+@keyframes locura-lomo {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes locura-lomo-luz {
+    from {
+        filter: brightness(2.2);
+        box-shadow: 0 -8px 18px 2px var(--color-candle-wash);
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .shelf-item:hover .spine--in {
+        transform: translateY(-3px);
+        transition: transform 200ms var(--locura-ease-out);
+    }
+
+    .shelf-item:hover .spine--in:nth-child(odd) {
+        transform: translateY(-1px);
+    }
+}
+
+/* ==========================================================================
+   7. Préstamos: la vela se consume al llegar y la llama respira
+   ========================================================================== */
+
+.loan-card__wax {
+    animation: locura-cera 1.6s var(--locura-ease-out) 0.4s both;
+}
+
+@keyframes locura-cera {
+    from {
+        height: 3.25rem;
+    }
+}
+
+.loan-card__flame {
+    animation:
+        booker-llama 2.8s ease-in-out infinite alternate,
+        locura-respirar 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes locura-respirar {
+    from {
+        box-shadow: 0 -2px 10px 2px var(--color-candle-faint);
+    }
+
+    to {
+        box-shadow: 0 -4px 22px 8px var(--color-candle-wash);
+    }
+}
+
+/* Vela apagada: queda un hilo de humo */
+.loan-card__candle {
+    position: relative;
+}
+
+.loan-card__candle--out::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--vela, 1) * 3.25rem + 0.4rem);
+    width: 2px;
+    height: 1.4rem;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: linear-gradient(to top, rgba(201, 198, 177, 0.5), transparent);
+    animation: locura-humo 3.4s ease-in-out infinite;
+}
+
+@keyframes locura-humo {
+    0% {
+        opacity: 0;
+        transform: translateY(4px) scaleY(0.6) skewX(0deg);
+    }
+
+    40% {
+        opacity: 0.8;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-14px) scaleY(1.2) skewX(12deg);
+    }
+}
+
+.loan-card {
+    transition:
+        transform 300ms var(--locura-ease-out),
+        box-shadow 300ms var(--locura-ease-out),
+        border-color var(--duration-base) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .loan-card:hover {
+        transform: translateY(-3px) rotate(-0.4deg);
+    }
+}
+
+/* ==========================================================================
+   8. Categorías: los puntos guía se trazan como tinta
+   ========================================================================== */
+
+.category-index__leader {
+    transform-origin: 0 50%;
+    animation: locura-trazo 900ms var(--locura-ease-out) 500ms both;
+}
+
+@keyframes locura-trazo {
+    from {
+        scale: 0 1;
+    }
+}
+
+.category-index__count {
+    animation: locura-subir 600ms var(--locura-ease-out) 1.1s both;
+}
+
+/* ==========================================================================
+   9. Usuarios y lectores: el sello de lacre cae sobre el papel
+   ========================================================================== */
+
+.member__seal {
+    animation: locura-sello 700ms var(--locura-ease-out) 450ms both;
+}
+
+@keyframes locura-sello {
+    0% {
+        opacity: 0;
+        transform: scale(1.8) rotate(-25deg);
+    }
+
+    60% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: none;
+    }
+}
+
+/* Una estela de luz recorre sin prisa el contorno de cada sello */
+.seal__trail {
+    stroke-width: 1.6;
+    stroke-dasharray: 22 78;
+    opacity: 0.85;
+    transition: opacity 250ms ease, stroke-width 250ms ease;
+    animation: locura-contorno 7s linear infinite;
+}
+
+.member:nth-child(even) .seal__trail,
+.reader-card:nth-child(even) .seal__trail {
+    animation-delay: -3.5s;
+}
+
+@keyframes locura-contorno {
+    to {
+        stroke-dashoffset: -100;
+    }
+}
+
+/* Hilos de luz que se desprenden: siempre en los sellos de grupo,
+   en los de cada persona solo al acercarse */
+.seal__wisp {
+    stroke-width: 1.1;
+}
+
+.member__seal--group .seal__wisp,
+.member:hover .seal__wisp,
+.member:focus-within .seal__wisp,
+.reader-card:hover .seal__wisp,
+.reader-card:focus-within .seal__wisp {
+    animation: locura-hilo 3.6s ease-out infinite;
+}
+
+.member__seal .seal__wisp:nth-child(2) {
+    animation-delay: 1.2s;
+}
+
+.member__seal .seal__wisp:nth-child(3) {
+    animation-delay: 2.4s;
+}
+
+@keyframes locura-hilo {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    35% {
+        opacity: 0.6;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-9px) scaleX(1.15);
+    }
+}
+
+/* Por el filete corre una luz con cola; otra más tenue se desprende y sube */
+.group-rule {
+    container-type: inline-size;
+    overflow-x: clip;
+    transition: opacity 250ms ease;
+}
+
+.group-rule::before,
+.group-rule::after {
+    content: "";
+    position: absolute;
+    left: -10rem;
+    top: 8px;
+    width: 10rem;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, transparent, var(--rol) 85%, var(--color-text));
+    animation: locura-estela 7s ease-in-out infinite;
+}
+
+.group-rule::after {
+    height: 3px;
+    filter: blur(2px);
+    animation-name: locura-estela-sube;
+    animation-delay: 0.25s;
+}
+
+@keyframes locura-estela {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    70%,
+    100% {
+        transform: translateX(calc(100cqw + 10rem));
+        opacity: 1;
+    }
+}
+
+@keyframes locura-estela-sube {
+    0% {
+        transform: translate(0, 0);
+        opacity: 0.8;
+    }
+
+    70%,
+    100% {
+        transform: translate(calc(100cqw + 10rem), -16px);
+        opacity: 0;
+    }
+}
+
+/* Al pasar el mouse la luz se aviva */
+.seal__shape {
+    transition: fill 250ms ease, stroke-opacity 250ms ease;
+}
+
+.member__seal svg {
+    transition: filter 250ms ease;
+}
+
+.member:hover .seal__shape,
+.member:focus-within .seal__shape,
+.reader-card:hover .seal__shape,
+.reader-card:focus-within .seal__shape,
+.group-header:hover .seal__shape {
+    fill: color-mix(in srgb, var(--rol) 26%, var(--color-surface));
+    stroke-opacity: 1;
+}
+
+.member:hover .member__seal svg,
+.member:focus-within .member__seal svg,
+.reader-card:hover .member__seal svg,
+.reader-card:focus-within .member__seal svg,
+.group-header:hover .member__seal svg {
+    filter: drop-shadow(0 1px 5px color-mix(in srgb, var(--rol) 70%, transparent));
+}
+
+.member:hover .seal__trail,
+.member:focus-within .seal__trail,
+.reader-card:hover .seal__trail,
+.reader-card:focus-within .seal__trail,
+.group-header:hover .seal__trail {
+    stroke-width: 2.4;
+    opacity: 1;
+}
+
+.group-header:hover + .group-rule,
+.page-header--readers:hover .group-rule,
+.group-rule:hover {
+    opacity: 1;
+    filter: drop-shadow(0 1px 4px var(--rol));
+}
+
+/* ==========================================================================
+   10. Botones: responden al dedo
+   ========================================================================== */
+
+.btn,
+.auth form button[type="submit"],
+.category-filter__item {
+    transition:
+        transform 160ms var(--locura-ease-out),
+        background-color var(--duration-base) ease,
+        color var(--duration-base) ease,
+        box-shadow var(--duration-base) ease,
+        border-color var(--duration-base) ease;
+}
+
+.btn:active,
+.auth form button[type="submit"]:active,
+.category-filter__item:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================================================
+   11. Chispas del puntero
+   ========================================================================== */
+
+.booker-chispas {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-toast);
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   Vida: movimientos lentos y pequeños que nunca desplazan el contenido
+   ========================================================================== */
+
+/* El título se escribe al llegar y luego lo ilumina una vela que respira */
+.site-main h1:not(.home-banner__title) {
+    animation:
+        locura-escribir 700ms var(--locura-ease-out) 120ms backwards,
+        locura-titulo-respira 5s ease-in-out 1s infinite alternate;
+}
+
+@keyframes locura-escribir {
+    from {
+        clip-path: inset(-20% 100% -20% 0);
+    }
+
+    to {
+        clip-path: inset(-20% 0 -20% 0);
+    }
+}
+
+@keyframes locura-titulo-respira {
+    from {
+        text-shadow: 0 4px 24px var(--color-backdrop), 0 2px 30px rgba(224, 177, 102, 0.1);
+    }
+
+    to {
+        text-shadow: 0 4px 24px var(--color-backdrop), 0 2px 30px rgba(224, 177, 102, 0.5);
+    }
+}
+
+/* Un destello recorre de vez en cuando el filete dorado */
+.site-main > h1::after,
+.page-header h1::after,
+.auth__panel h1::after {
+    background:
+        linear-gradient(90deg, transparent, var(--color-secondary-700), transparent) no-repeat -2rem 0 / 2rem 100%,
+        linear-gradient(90deg, var(--color-secondary), transparent);
+    animation: locura-destello 6s ease-in-out 1.5s infinite;
+}
+
+@keyframes locura-destello {
+    0%,
+    65% {
+        background-position: -2rem 0, 0 0;
+    }
+
+    100% {
+        background-position: 6rem 0, 0 0;
+    }
+}
+
+/* Las frases se avivan y se apagan apenas, como leídas a la luz de una vela */
+.hero__lead,
+.auth__lead,
+.eyebrow {
+    animation: locura-avivar 6s ease-in-out infinite alternate;
+}
+
+@keyframes locura-avivar {
+    to {
+        color: var(--color-secondary-700);
+    }
+}
+
+/* Las ramas de las esquinas se mecen */
+body::before,
+body::after {
+    animation: locura-rama 9s ease-in-out infinite alternate;
+}
+
+body::after {
+    animation-duration: 11s;
+}
+
+@keyframes locura-rama {
+    from {
+        rotate: -0.6deg;
+    }
+
+    to {
+        rotate: 0.9deg;
+    }
+}
+
+.booker-ambiente {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.booker-ambiente canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* La portada ya tiene sus propias ascuas */
+body:has(.home-banner) .booker-ambiente {
+    visibility: hidden;
+}
+
+/* ==========================================================================
+   Cursor: una pluma que se enciende sobre lo que se puede pulsar.
+   Los campos de texto y lo deshabilitado conservan el cursor del sistema.
+   ========================================================================== */
+
+:root {
+    --cursor-pluma: url("/media/cursor-pluma.svg") 3 3, auto;
+    --cursor-pulsar: url("/media/cursor-pluma-encendida.svg") 3 3, pointer;
+    cursor: var(--cursor-pluma);
+}
+
+a[href],
+button:not(:disabled),
+button[type]:not(:disabled),
+.btn:not(:disabled, [aria-disabled="true"]),
+select:not(:disabled),
+summary,
+label,
+label:has(> input[type]),
+input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="date"]):not(:disabled),
+.swal2-popup button.swal2-styled:not(:disabled),
+.swal2-popup button.swal2-close {
+    cursor: var(--cursor-pulsar);
+}
+
+/* ==========================================================================
+   Movimiento reducido: todo queda quieto y visible
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .home-banner__capa,
+    .home-banner__corner,
+    .home-banner__title,
+    .home-banner__lead,
+    .home-banner__cta,
+    .auth--error .auth__panel,
+    .spine,
+    .loan-card__wax,
+    .loan-card__candle--out::before,
+    .category-index__leader,
+    .category-index__count,
+    .member__seal,
+    .site-main h1:not(.home-banner__title),
+    .site-main h1::after,
+    .hero__lead,
+    .auth__lead,
+    .eyebrow,
+    body::before,
+    body::after {
+        animation: none;
+    }
+
+    .seal__trail,
+    .seal__wisp,
+    .group-rule::before,
+    .group-rule::after {
+        display: none;
+    }
+
+    .home-banner__title {
+        -webkit-text-stroke: 0;
+    }
+
+    .auth__tapa,
+    .home-banner__ascuas {
+        display: none;
+    }
+
+    .book-cover,
+    .loan-card {
+        transition: none;
+    }
+}

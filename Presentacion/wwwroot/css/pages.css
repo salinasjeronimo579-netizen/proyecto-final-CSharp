@@ -544,42 +544,126 @@
    Admin: registro de socios. Usuarios por rol y lectores como carnés.
    ========================================================================== */
 
-/* Monograma tipo ex-libris, compartido por usuarios y lectores */
+/* Cada rol tiene su tinta; el sello, el panel y los filetes la heredan */
+.rol-administrador {
+    --rol: var(--color-secondary);
+}
+
+.rol-bibliotecario {
+    --rol: var(--color-success);
+}
+
+.rol-lector {
+    --rol: var(--color-tertiary);
+}
+
+/* Monograma tipo ex-libris: el contorno cambia según el rol */
 .member__seal {
+    position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 2.75rem;
+    width: 3.25rem;
     aspect-ratio: 1;
-    border: 1px solid var(--color-warning-border);
-    border-radius: 50%;
-    outline: 1px solid var(--color-border);
-    outline-offset: 3px;
-    background: var(--color-gold-soft);
-    color: var(--color-secondary);
+    color: var(--rol);
     font-family: var(--font-display);
     font-size: 1.15rem;
     font-weight: 600;
     letter-spacing: 0.02em;
 }
 
-.member-group + .member-group {
-    margin-top: var(--space-4);
+.member__seal svg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: visible;
+    fill: none;
+    stroke: var(--rol);
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.member-group__title {
+.seal__shape {
+    fill: color-mix(in srgb, var(--rol) 12%, var(--color-surface));
+    stroke-opacity: 0.5;
+}
+
+.seal__trail,
+.seal__wisp {
+    opacity: 0;
+}
+
+.seal__emblem {
+    stroke-width: 1.5;
+}
+
+.member__seal--group {
+    width: 4.25rem;
+}
+
+/* ---- Encabezado de cada grupo ---- */
+
+.group-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.group-header__title {
     display: flex;
     align-items: baseline;
     gap: 0.75rem;
-    margin-bottom: var(--space-2);
-    font-size: var(--text-h2);
 }
 
-.member-group__count {
-    color: var(--color-text-subtle);
+h3.group-header__title {
+    font-size: 1.5rem;
+}
+
+.group-header__count {
+    color: var(--rol);
     font-family: var(--font-sans);
     font-size: var(--text-sm);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.group-header__note {
+    margin: 0.25rem 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+/* Filete del color del rol: mide un píxel dentro de una caja más alta,
+   para que el mouse lo alcance con facilidad */
+.group-rule {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 17px;
+    margin-block: var(--space-1) 0;
+    background: linear-gradient(90deg, var(--rol), transparent 85%) no-repeat center / 100% 1px;
+    opacity: 0.7;
+}
+
+.page-header--readers {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.page-header--readers .group-rule {
+    margin-top: 0;
+}
+
+.member-group {
+    padding: var(--space-3) var(--space-3) var(--space-1);
+    border: 1px solid color-mix(in srgb, var(--rol) 24%, var(--color-border));
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--rol) 5%, var(--color-surface));
+}
+
+.member-group + .member-group {
+    margin-top: var(--space-3);
 }
 
 .member-list {

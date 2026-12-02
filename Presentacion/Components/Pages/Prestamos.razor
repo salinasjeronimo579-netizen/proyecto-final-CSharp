@@ -40,7 +40,7 @@
         <div class="work-layout">
 
             @* ---- Fichas de préstamo agrupadas por urgencia ---- *@
-            <section class="loan-board" aria-label="Listado de préstamos">
+            <section class="loan-board" aria-label="Listado de préstamos" data-flip-grupo>
                 @if (prestamos.Rows.Count == 0 && cargado)
                 {
                     <div class="empty-state">
@@ -64,7 +64,7 @@
                                 bool devuelto = !fila.IsNull("FechaDevolucion");
                                 int diasRestantes = Dias_restantes(fila);
 
-                                <article class="loan-card">
+                                <article class="loan-card" data-flip="@idPrestamo">
                                     @* La vela se consume a medida que se acerca el vencimiento *@
                                     <div class="loan-card__candle @(devuelto ? "loan-card__candle--out" : "")"
                                          style="--vela: @Vela_restante(fila).ToString(CultureInfo.InvariantCulture)"

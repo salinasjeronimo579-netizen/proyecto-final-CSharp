@@ -57,7 +57,7 @@ else if (libros.Rows.Count > 0)
         }
     </div>
 
-    <ul class="shelf" aria-label="Libros del inventario">
+    <ul class="shelf" aria-label="Libros del inventario" data-flip-grupo>
         @foreach (DataRow libro in Libros_filtrados())
         {
             // Capturar valores para usar en @onclick (evitar problemas de parseo con indexadores)
@@ -68,7 +68,7 @@ else if (libros.Rows.Count > 0)
             int stockDisponible = Convert.ToInt32(libro["StockDisponible"]);
             var lomos = Lomos(stockTotal, stockDisponible);
 
-            <li class="shelf-item @(activo ? "" : "shelf-item--retired")">
+            <li class="shelf-item @(activo ? "" : "shelf-item--retired")" data-flip="@idLibro">
                 <img class="shelf-item__cover"
                      src="@Portada(libro)"
                      alt=""
@@ -89,7 +89,7 @@ else if (libros.Rows.Count > 0)
                     <div class="spines" aria-hidden="true">
                         @for (int i = 0; i < lomos.Total; i++)
                         {
-                            <span class="spine @(i < lomos.Disponibles ? "spine--in" : "")"></span>
+                            <span class="spine @(i < lomos.Disponibles ? "spine--in" : "")" style="--i: @i"></span>
                         }
                     </div>
                     <p class="shelf-item__count">
