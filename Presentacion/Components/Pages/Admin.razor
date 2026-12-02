@@ -8,12 +8,12 @@
 @inject CRegLectores reglaslectores
 @inject ILogger<Admin> logger
 
-<PageTitle>Admin - Booker</PageTitle>
-<h1>Admin</h1>
+<PageTitle>Usuarios y lectores - Booker</PageTitle>
+<h1>Usuarios y lectores</h1>
 
 @* ---- Usuarios: agrupados por rol ---- *@
 <header class="page-header page-header--section">
-    <h2>Usuarios</h2>
+    <h2>Personal</h2>
     <div class="page-header__actions">
         <a class="btn btn-accent" href="/usuarios/registro">Nuevo usuario</a>
         <button type="button" class="btn btn-ghost" @onclick="Cargar_usuarios">Actualizar usuarios</button>
@@ -35,11 +35,18 @@ else
 {
     @foreach (var grupo in Usuarios_por_rol())
     {
-        <section class="member-group">
-            <h3 class="member-group__title">
-                @grupo.Titulo
-                <span class="member-group__count">@grupo.Filas.Count</span>
-            </h3>
+        <section class="member-group @Clase_rol(grupo.Rol)">
+            <div class="group-header">
+                @Sello(grupo.Rol, null)
+                <div>
+                    <h3 class="group-header__title">
+                        @Plural(grupo.Rol)
+                        <span class="group-header__count">@grupo.Filas.Count</span>
+                    </h3>
+                    <p class="group-header__note">@Descripcion_rol(grupo.Rol)</p>
+                </div>
+            </div>
+            <span class="group-rule" aria-hidden="true"></span>
 
             <ul class="member-list" data-flip-grupo>
                 @foreach (DataRow usuario in grupo.Filas)
@@ -48,7 +55,7 @@ else
                     string nombre = usuario["NombreCompleto"].ToString() ?? string.Empty;
 
                     <li class="member @(activo ? "" : "member--inactive")" data-flip="@usuario["NombreUsuario"]">
-                        <span class="member__seal" aria-hidden="true">@Iniciales(nombre)</span>
+                        @Sello(grupo.Rol, Iniciales(nombre))
                         <div class="member__info">
                             <p class="member__name">@nombre</p>
                             <p class="member__handle">@usuario["NombreUsuario"]</p>
@@ -70,12 +77,22 @@ else
 }
 
 @* ---- Lectores: carnés de biblioteca ---- *@
-<header class="page-header page-header--section">
-    <h2>Lectores</h2>
+<header class="page-header page-header--section page-header--readers rol-lector">
+    <div class="group-header">
+        @Sello(RolLector, null)
+        <div>
+            <h2 class="group-header__title">
+                Lectores
+                <span class="group-header__count">@lectores.Rows.Count</span>
+            </h2>
+            <p class="group-header__note">@Descripcion_rol(RolLector)</p>
+        </div>
+    </div>
     <div class="page-header__actions">
         <a class="btn btn-accent" href="/lectores/registro">Nuevo lector</a>
         <button type="button" class="btn btn-ghost" @onclick="Cargar_lectores">Actualizar lectores</button>
     </div>
+    <span class="group-rule" aria-hidden="true"></span>
 </header>
 
 @if (!string.IsNullOrEmpty(errorLectores))
@@ -91,7 +108,7 @@ else if (lectores.Rows.Count == 0)
 }
 else
 {
-    <ul class="reader-cards" data-flip-grupo>
+    <ul class="reader-cards rol-lector" data-flip-grupo>
         @foreach (DataRow lector in lectores.Rows)
         {
             string estado = lector["Estado"].ToString() ?? string.Empty;
@@ -100,7 +117,7 @@ else
 
             <li class="reader-card @(estado == "Activo" ? "" : "reader-card--inactive")" data-flip="@nombre">
                 <div class="reader-card__head">
-                    <span class="member__seal" aria-hidden="true">@Iniciales(nombre)</span>
+                    @Sello(RolLector, Iniciales(nombre))
                     <span class="reader-card__document">@lector["Documento"]</span>
                 </div>
 
@@ -159,14 +176,64 @@ else
     }
 
     // Agrupa los usuarios por rol (Administradores, Bibliotecarios...)
-    private List<(string Titulo, List<DataRow> Filas)> Usuarios_por_rol()
+    private List<(string Rol, List<DataRow> Filas)> Usuarios_por_rol()
     {
         return usuarios.AsEnumerable()
             .GroupBy(r => r["Rol"].ToString() ?? string.Empty)
             .OrderBy(g => g.Key)
-            .Select(g => (Plural(g.Key), g.ToList()))
+            .Select(g => (g.Key, g.ToList()))
             .ToList();
     }
+
+    private const string RolLector = "Lector";
+
+    private static string Clase_rol(string rol) => rol switch
+    {
+        "Administrador" => "rol-administrador",
+        "Bibliotecario" => "rol-bibliotecario",
+        _ => "rol-lector"
+    };
+
+    private static string Descripcion_rol(string rol) => rol switch
+    {
+        "Administrador" => "Gestionan cuentas, lectores, inventario y préstamos.",
+        "Bibliotecario" => "Registran lectores y gestionan inventario y préstamos.",
+        RolLector => "Piden libros prestados; no tienen cuenta.",
+        _ => string.Empty
+    };
+
+    // Contorno del sello: escudo, libro abierto o círculo
+    private static string Contorno_sello(string rol) => rol switch
+    {
+        "Administrador" => "M24 3 42 9V23C42 34 34 41 24 45 14 41 6 34 6 23V9Z",
+        "Bibliotecario" => "M24 9C19 5 9 4 2 6V39C9 37 19 38 24 43 29 38 39 37 46 39V6C39 4 29 5 24 9Z",
+        _ => "M24 4A20 20 0 1 1 24 44 20 20 0 1 1 24 4Z"
+    };
+
+    // Emblema del sello grande: estrella, renglones o persona
+    private static string Emblema_sello(string rol) => rol switch
+    {
+        "Administrador" => "M24 13 27 20.5 35 21 29 26 31 34 24 29.5 17 34 19 26 13 21 21 20.5Z",
+        "Bibliotecario" => "M24 9V43M8 15 19 17M8 22 19 24M8 29 19 31M40 15 29 17M40 22 29 24M40 29 29 31",
+        _ => "M24 14A5 5 0 1 1 24 24 5 5 0 1 1 24 14ZM14 35C15 25 33 25 34 35"
+    };
+
+    // Sin iniciales es el sello grande que encabeza cada grupo
+    private static RenderFragment Sello(string rol, string? iniciales) =>
+        @<span class="member__seal @(iniciales is null ? "member__seal--group" : "")" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+                <path class="seal__wisp" d="M15 8C9 0 19 -5 13 -14" />
+                <path class="seal__wisp" d="M25 5C32 -4 20 -9 27 -19" />
+                <path class="seal__wisp" d="M34 9C40 1 31 -4 37 -13" />
+                <path class="seal__shape" d="@Contorno_sello(rol)" />
+                <path class="seal__trail" pathLength="100" d="@Contorno_sello(rol)" />
+                @if (iniciales is null)
+                {
+                    <path class="seal__emblem" d="@Emblema_sello(rol)" />
+                }
+            </svg>
+            @iniciales
+        </span>;
 
     private static string Plural(string rol)
     {
