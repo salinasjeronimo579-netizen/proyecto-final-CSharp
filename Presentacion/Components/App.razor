@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="@Assets["css/components.css"]" />
     <link rel="stylesheet" href="@Assets["css/pages.css"]" />
     <link rel="stylesheet" href="@Assets["css/animations.css"]" />
+    <link rel="stylesheet" href="@Assets["css/locura.css"]" />
     <link rel="stylesheet" href="@Assets["Presentacion.styles.css"]" />
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -29,6 +30,8 @@
 <body>
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
+    @* Capa de movimiento: va antes de Blazor para escuchar los clics primero *@
+    <script src="@Assets["js/booker-motion.js"]"></script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 
