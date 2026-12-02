@@ -584,6 +584,159 @@
     }
 }
 
+/* Una estela de luz recorre sin prisa el contorno de cada sello */
+.seal__trail {
+    stroke-width: 1.6;
+    stroke-dasharray: 22 78;
+    opacity: 0.85;
+    transition: opacity 250ms ease, stroke-width 250ms ease;
+    animation: locura-contorno 7s linear infinite;
+}
+
+.member:nth-child(even) .seal__trail,
+.reader-card:nth-child(even) .seal__trail {
+    animation-delay: -3.5s;
+}
+
+@keyframes locura-contorno {
+    to {
+        stroke-dashoffset: -100;
+    }
+}
+
+/* Hilos de luz que se desprenden: siempre en los sellos de grupo,
+   en los de cada persona solo al acercarse */
+.seal__wisp {
+    stroke-width: 1.1;
+}
+
+.member__seal--group .seal__wisp,
+.member:hover .seal__wisp,
+.member:focus-within .seal__wisp,
+.reader-card:hover .seal__wisp,
+.reader-card:focus-within .seal__wisp {
+    animation: locura-hilo 3.6s ease-out infinite;
+}
+
+.member__seal .seal__wisp:nth-child(2) {
+    animation-delay: 1.2s;
+}
+
+.member__seal .seal__wisp:nth-child(3) {
+    animation-delay: 2.4s;
+}
+
+@keyframes locura-hilo {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    35% {
+        opacity: 0.6;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-9px) scaleX(1.15);
+    }
+}
+
+/* Por el filete corre una luz con cola; otra más tenue se desprende y sube */
+.group-rule {
+    container-type: inline-size;
+    overflow-x: clip;
+    transition: opacity 250ms ease;
+}
+
+.group-rule::before,
+.group-rule::after {
+    content: "";
+    position: absolute;
+    left: -10rem;
+    top: 8px;
+    width: 10rem;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, transparent, var(--rol) 85%, var(--color-text));
+    animation: locura-estela 7s ease-in-out infinite;
+}
+
+.group-rule::after {
+    height: 3px;
+    filter: blur(2px);
+    animation-name: locura-estela-sube;
+    animation-delay: 0.25s;
+}
+
+@keyframes locura-estela {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    70%,
+    100% {
+        transform: translateX(calc(100cqw + 10rem));
+        opacity: 1;
+    }
+}
+
+@keyframes locura-estela-sube {
+    0% {
+        transform: translate(0, 0);
+        opacity: 0.8;
+    }
+
+    70%,
+    100% {
+        transform: translate(calc(100cqw + 10rem), -16px);
+        opacity: 0;
+    }
+}
+
+/* Al pasar el mouse la luz se aviva */
+.seal__shape {
+    transition: fill 250ms ease, stroke-opacity 250ms ease;
+}
+
+.member__seal svg {
+    transition: filter 250ms ease;
+}
+
+.member:hover .seal__shape,
+.member:focus-within .seal__shape,
+.reader-card:hover .seal__shape,
+.reader-card:focus-within .seal__shape,
+.group-header:hover .seal__shape {
+    fill: color-mix(in srgb, var(--rol) 26%, var(--color-surface));
+    stroke-opacity: 1;
+}
+
+.member:hover .member__seal svg,
+.member:focus-within .member__seal svg,
+.reader-card:hover .member__seal svg,
+.reader-card:focus-within .member__seal svg,
+.group-header:hover .member__seal svg {
+    filter: drop-shadow(0 1px 5px color-mix(in srgb, var(--rol) 70%, transparent));
+}
+
+.member:hover .seal__trail,
+.member:focus-within .seal__trail,
+.reader-card:hover .seal__trail,
+.reader-card:focus-within .seal__trail,
+.group-header:hover .seal__trail {
+    stroke-width: 2.4;
+    opacity: 1;
+}
+
+.group-header:hover + .group-rule,
+.page-header--readers:hover .group-rule,
+.group-rule:hover {
+    opacity: 1;
+    filter: drop-shadow(0 1px 4px var(--rol));
+}
+
 /* ==========================================================================
    10. Botones: responden al dedo
    ========================================================================== */
@@ -746,6 +899,13 @@ body:has(.home-banner) .booker-ambiente {
     body::before,
     body::after {
         animation: none;
+    }
+
+    .seal__trail,
+    .seal__wisp,
+    .group-rule::before,
+    .group-rule::after {
+        display: none;
     }
 
     .home-banner__title {
